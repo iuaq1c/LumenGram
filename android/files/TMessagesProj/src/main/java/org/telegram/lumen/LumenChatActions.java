@@ -76,7 +76,7 @@ public final class LumenChatActions {
     }
 
     // offset_id = 1 with add_offset = -1 returns the oldest message of the chat.
-    private static void jumpToStart(BaseFragment fragment, long dialogId) {
+    public static void jumpToStart(BaseFragment fragment, long dialogId) {
         if (DialogObject.isEncryptedDialog(dialogId)) {
             return;
         }
@@ -85,8 +85,8 @@ public final class LumenChatActions {
         req.offset_id = 1;
         req.add_offset = -1;
         req.limit = 1;
-        fragment.getConnectionsManager().sendRequest(req, (response, error) -> org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
-            if (!(response instanceof TLRPC.messages_Messages)) {
+        final int requestId = fragment.getConnectionsManager().sendRequest(req, (response, error) -> org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
+            if (fragment.getParentActivity() == null || !(response instanceof TLRPC.messages_Messages)) {
                 return;
             }
             final TLRPC.messages_Messages result = (TLRPC.messages_Messages) response;
@@ -102,6 +102,7 @@ public final class LumenChatActions {
             args.putInt("message_id", result.messages.get(0).id);
             fragment.presentFragment(new org.telegram.ui.ChatActivity(args));
         }));
+        fragment.getConnectionsManager().bindRequestToGuid(requestId, fragment.getClassGuid());
     }
 
     private static String realName(BaseFragment fragment, long dialogId) {

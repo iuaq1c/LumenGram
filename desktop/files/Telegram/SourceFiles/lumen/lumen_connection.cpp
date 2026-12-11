@@ -26,6 +26,9 @@ constexpr auto kProxyListPref = "lumen/proxy_list"_cs;
 constexpr auto kAppliedProxyPref = "lumen/proxy_applied"_cs;
 
 constexpr auto kUnreachableTimeout = 8 * crl::time(1000);
+// How long a LumenGram server may stay without a connection before the next
+// one from the list is tried. WEB proxies start a hidden WebView first.
+constexpr auto kFailoverTimeout = 25 * crl::time(1000);
 constexpr auto kRefreshInterval = 6 * 60 * 60 * crl::time(1000);
 constexpr auto kMaxListSize = 64 * 1024;
 
@@ -38,11 +41,21 @@ constexpr auto kMaxListSize = 64 * 1024;
 	return QString();
 }
 
+// Used until a list is downloaded for the first time, so the proxy works
+// even when the list servers cannot be resolved or reached: the WEB proxy
+// (MTProto inside an ordinary HTTPS site) first, then the classic MTProxy.
+constexpr auto kFallbackList = R"({"proxies":[)"
+	R"({"type":"web","server":"tg.tunexa.ru/uzintnjoxti2wapz","secret":"add8295397340c496416f8501e4c4c20"},)"
+	R"({"server":"82.148.254.102","port":443,"secret":"eed8bf7a6c4b9890b893c1bb1773f467ae74756e6578612e7275"})"
+	R"(]})";
+
 struct State {
 	bool started = false;
 	int32 lastState = MTP::DisconnectedState;
 	std::vector<MTP::ProxyData> proxies;
+	int index = 0;
 	base::Timer unreachableTimer;
+	base::Timer failoverTimer;
 	base::Timer refreshTimer;
 	std::unique_ptr<QNetworkAccessManager> manager;
 	rpl::event_stream<ConnectionMode> modeChanges;
@@ -62,9 +75,17 @@ struct State {
 	for (const auto &value : list) {
 		const auto entry = value.toObject();
 		auto proxy = MTP::ProxyData();
-		proxy.type = MTP::ProxyData::Type::Mtproto;
-		proxy.host = entry.value(u"server"_q).toString().trimmed();
-		proxy.port = uint32(entry.value(u"port"_q).toInt());
+		const auto server = entry.value(u"server"_q).toString().trimmed();
+		if (entry.value(u"type"_q).toString() == u"web"_q) {
+			// MTProto carried by a hidden WebView over HTTPS: host[/base-path]
+			proxy.type = MTP::ProxyData::Type::Web;
+			proxy.port = 443;
+			proxy.setWebAddress(server);
+		} else {
+			proxy.type = MTP::ProxyData::Type::Mtproto;
+			proxy.host = server;
+			proxy.port = uint32(entry.value(u"port"_q).toInt());
+		}
 		proxy.password = entry.value(u"secret"_q).toString().trimmed();
 		if (proxy.status() == MTP::ProxyData::Status::Valid) {
 			result.push_back(std::move(proxy));
@@ -74,7 +95,18 @@ struct State {
 }
 
 [[nodiscard]] QString ProxyKey(const MTP::ProxyData &proxy) {
-	return proxy.host + ':' + QString::number(proxy.port);
+	const auto address = (proxy.type == MTP::ProxyData::Type::Web)
+		? proxy.webAddress()
+		: proxy.host;
+	return address + ':' + QString::number(proxy.port);
+}
+
+[[nodiscard]] const MTP::ProxyData &CurrentProxy() {
+	auto &state = Current();
+	if (state.index < 0 || state.index >= int(state.proxies.size())) {
+		state.index = 0;
+	}
+	return state.proxies[state.index];
 }
 
 [[nodiscard]] QString AppliedKey() {
@@ -99,7 +131,7 @@ void Apply() {
 	if (state.proxies.empty() || UserProxyEnabled()) {
 		return;
 	}
-	const auto proxy = state.proxies.front();
+	const auto proxy = CurrentProxy();
 	auto &settings = Core::App().settings().proxy();
 	if (LumenProxyActive() && settings.selected() == proxy) {
 		return;
@@ -163,6 +195,7 @@ void Refresh(int index) {
 			return;
 		}
 		Current().proxies = std::move(proxies);
+		Current().index = 0;
 		Core::App().settings().writePref<QByteArray>(kProxyListPref, bytes);
 		Core::App().saveSettingsDelayed();
 		ListUpdated();
@@ -178,6 +211,20 @@ void UnreachableTimeout() {
 	}
 }
 
+// The selected LumenGram server gives no connection: try the next one.
+void FailoverTimeout() {
+	auto &state = Current();
+	if (state.lastState == MTP::ConnectedState
+		|| GetConnectionMode() == ConnectionMode::Off
+		|| !LumenProxyActive()
+		|| state.proxies.size() < 2) {
+		return;
+	}
+	state.index = (state.index + 1) % int(state.proxies.size());
+	LOG(("Lumen Proxy: no connection through the server, trying the next one."));
+	Apply();
+}
+
 void Start() {
 	auto &state = Current();
 	if (state.started) {
@@ -186,7 +233,11 @@ void Start() {
 	state.started = true;
 	state.proxies = ParseList(Core::App().settings().readPref<QByteArray>(
 		kProxyListPref));
+	if (state.proxies.empty()) {
+		state.proxies = ParseList(QByteArray(kFallbackList));
+	}
 	state.unreachableTimer.setCallback(UnreachableTimeout);
+	state.failoverTimer.setCallback(FailoverTimeout);
 	state.refreshTimer.setCallback([] { Refresh(0); });
 	state.refreshTimer.callEach(kRefreshInterval);
 	Refresh(0);
@@ -254,6 +305,11 @@ void HandleConnectionState(int32 state) {
 	current.lastState = state;
 	if (state == MTP::ConnectedState) {
 		current.unreachableTimer.cancel();
+		current.failoverTimer.cancel();
+	} else if (LumenProxyActive()) {
+		if (!current.failoverTimer.isActive()) {
+			current.failoverTimer.callOnce(kFailoverTimeout);
+		}
 	} else if (!current.unreachableTimer.isActive()
 		&& GetConnectionMode() == ConnectionMode::Auto
 		&& !Core::App().settings().proxy().isEnabled()) {

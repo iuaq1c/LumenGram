@@ -30,6 +30,12 @@ public final class LumenConfig {
     public static final String UNDO_SEND = "isUndoSendEnabled";
     public static final String BLUR_MEDIA = "shouldBlurMedia";
     public static final String PLAIN_REPLIES = "shouldUsePlainReplies";
+    public static final String WIDE_MESSAGES = "shouldUseWideMessages";
+    public static final String HIDE_ADS = "shouldHideAds";
+    public static final String IGNORE_CONTENT_RESTRICTIONS = "shouldIgnoreContentRestrictions";
+    public static final String ALLOW_SAVING_VIEW_ONCE = "shouldAllowSavingViewOnce";
+    public static final String HIDE_BLOCKED = "shouldHideBlockedMessages";
+    public static final String ROUND_STICKERS = "shouldRoundStickers";
     public static final String SERVICE_TIME = "shouldShowServiceTime";
     public static final String HIDE_SIMILAR_CHANNELS = "shouldHideSimilarChannels";
 
@@ -47,6 +53,14 @@ public final class LumenConfig {
 
     public static boolean getBool(String key) {
         return prefs().getBoolean(key, false);
+    }
+
+    public static boolean ignoreContentRestrictions() {
+        return prefs().getBoolean(IGNORE_CONTENT_RESTRICTIONS, true);
+    }
+
+    public static boolean allowSavingViewOnce() {
+        return prefs().getBoolean(ALLOW_SAVING_VIEW_ONCE, false);
     }
 
     public static void setBool(String key, boolean value) {

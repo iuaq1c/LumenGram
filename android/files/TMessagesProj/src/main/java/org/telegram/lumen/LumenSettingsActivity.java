@@ -38,6 +38,17 @@ public class LumenSettingsActivity extends UniversalFragment implements Notifica
     private static final int HIDE_SHARE = 21;
     private static final int SERVICE_TIME = 22;
     private static final int PLAIN_REPLIES = 23;
+    private static final int WIDE_MESSAGES = 36;
+    private static final int HIDE_ADS = 37;
+    private static final int HIDE_BLOCKED = 38;
+    private static final int IGNORE_CONTENT_RESTRICTIONS = 39;
+    private static final int ALLOW_SAVING_VIEW_ONCE = 86;
+    private static final int MONOSPACE_FONT = 80;
+    private static final int MESSAGE_WIDTH = 81;
+    private static final int ROUND_STICKERS = 82;
+    private static final int HIDE_MENU_DETAILS = 83;
+    private static final int HIDE_MENU_READ_ALOUD = 84;
+    private static final int COMPOSER_SIZE = 85;
     private static final int SAVE_DELETED = 24;
     private static final int SAVE_EDITS = 25;
     private static final int AUTO_REPLY = 26;
@@ -128,6 +139,20 @@ public class LumenSettingsActivity extends UniversalFragment implements Notifica
         items.add(check(HIDE_SHARE, "HideShareButton", LumenConfig.HIDE_SHARE_BUTTON));
         items.add(check(SERVICE_TIME, "ServiceTime", LumenConfig.SERVICE_TIME));
         items.add(check(PLAIN_REPLIES, "PlainReplies", LumenConfig.PLAIN_REPLIES));
+        items.add(check(WIDE_MESSAGES, "WideMessages", LumenConfig.WIDE_MESSAGES));
+        items.add(UItem.asButton(COMPOSER_SIZE, t("ComposerSize")));
+        items.add(check(ROUND_STICKERS, "RoundedStickers", LumenConfig.ROUND_STICKERS));
+        items.add(check(HIDE_MENU_DETAILS, "HideMenuDetails", "shouldHideMenuDetails"));
+        items.add(check(HIDE_MENU_READ_ALOUD, "HideMenuReadAloud", "shouldHideMenuReadAloud"));
+        items.add(UItem.asButton(MONOSPACE_FONT, t("MonospaceFont"), LumenConfig.getString("monospaceFont", "monospace")));
+        items.add(UItem.asButton(MESSAGE_WIDTH, t("MessageWidth"), String.valueOf(LumenConfig.getInt("messageWidth", 768))));
+        items.add(check(HIDE_BLOCKED, "HideBlockedMessages", LumenConfig.HIDE_BLOCKED));
+        items.add(UItem.asCheck(HIDE_ADS, LumenLang.get("HideAds"))
+            .setChecked(LumenConfig.prefs().getBoolean(LumenConfig.HIDE_ADS, true)));
+        items.add(UItem.asCheck(IGNORE_CONTENT_RESTRICTIONS, t("IgnoreContentRestrictions"))
+            .setChecked(LumenConfig.ignoreContentRestrictions()));
+        items.add(UItem.asCheck(ALLOW_SAVING_VIEW_ONCE, t("AllowSavingViewOnce"))
+            .setChecked(LumenConfig.allowSavingViewOnce()));
         items.add(UItem.asCheck(SAVE_DELETED, t("SaveDeleted")).setChecked(LumenMessageHistory.saveDeleted()));
         items.add(UItem.asCheck(SAVE_EDITS, t("SaveEdits")).setChecked(LumenMessageHistory.saveEdits()));
         items.add(UItem.asShadow(t("SaveHistoryAbout")));
@@ -265,6 +290,46 @@ public class LumenSettingsActivity extends UniversalFragment implements Notifica
             return;
         }
         switch (item.id) {
+            case COMPOSER_SIZE:
+                if (getParentActivity() != null) {
+                    showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                        .setTitle(t("ComposerSize"))
+                        .setItems(new String[]{t("ComposerNormal"), t("ComposerCompact"), t("ComposerExpanded")}, (dialog, which) -> {
+                            LumenConfig.setInt("composerSize", which);
+                            LumenUi.settingsChanged();
+                            update();
+                        }).create());
+                }
+                break;
+            case HIDE_MENU_DETAILS:
+                toggle("shouldHideMenuDetails");
+                break;
+            case HIDE_MENU_READ_ALOUD:
+                toggle("shouldHideMenuReadAloud");
+                break;
+            case ROUND_STICKERS:
+                toggle(LumenConfig.ROUND_STICKERS);
+                break;
+            case MONOSPACE_FONT:
+                LumenDialogs.input(this, t("MonospaceFont"), null, "monospace",
+                    LumenConfig.getString("monospaceFont", ""), false, text -> {
+                        LumenConfig.setString("monospaceFont", text.trim());
+                        LumenUi.settingsChanged();
+                        update();
+                    });
+                break;
+            case MESSAGE_WIDTH:
+                LumenDialogs.input(this, t("MessageWidth"), null, "320–1600",
+                    String.valueOf(LumenConfig.getInt("messageWidth", 768)), false, text -> {
+                        try {
+                            int width = Integer.parseInt(text.trim());
+                            LumenConfig.setInt("messageWidth", Math.max(320, Math.min(1600, width)));
+                            LumenUi.settingsChanged();
+                            update();
+                        } catch (NumberFormatException ignored) {
+                        }
+                    });
+                break;
             case DND_STOP:
                 LumenDnd.stop(this::onDndSaved);
                 update();
@@ -331,6 +396,27 @@ public class LumenSettingsActivity extends UniversalFragment implements Notifica
                 break;
             case PLAIN_REPLIES:
                 toggle(LumenConfig.PLAIN_REPLIES);
+                break;
+            case WIDE_MESSAGES:
+                toggle(LumenConfig.WIDE_MESSAGES);
+                break;
+            case HIDE_BLOCKED:
+                toggle(LumenConfig.HIDE_BLOCKED);
+                break;
+            case HIDE_ADS:
+                LumenConfig.setBool(LumenConfig.HIDE_ADS,
+                    !LumenConfig.prefs().getBoolean(LumenConfig.HIDE_ADS, true));
+                update();
+                break;
+            case IGNORE_CONTENT_RESTRICTIONS:
+                LumenConfig.setBool(LumenConfig.IGNORE_CONTENT_RESTRICTIONS,
+                    !LumenConfig.ignoreContentRestrictions());
+                update();
+                break;
+            case ALLOW_SAVING_VIEW_ONCE:
+                LumenConfig.setBool(LumenConfig.ALLOW_SAVING_VIEW_ONCE,
+                    !LumenConfig.allowSavingViewOnce());
+                update();
                 break;
             case SAVE_DELETED:
                 LumenConfig.setBool(LumenMessageHistory.SAVE_DELETED, !LumenMessageHistory.saveDeleted());

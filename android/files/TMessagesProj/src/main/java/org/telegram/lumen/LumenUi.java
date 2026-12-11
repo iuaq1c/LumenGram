@@ -15,6 +15,19 @@ public final class LumenUi {
     private LumenUi() {
     }
 
+    private static String monoFamily;
+    private static android.graphics.Typeface monoTypeface;
+
+    public static android.graphics.Typeface monospaceTypeface() {
+        final String family = LumenConfig.getString("monospaceFont", "").trim();
+        if (family.isEmpty()) return android.graphics.Typeface.MONOSPACE;
+        if (!family.equals(monoFamily) || monoTypeface == null) {
+            monoFamily = family;
+            monoTypeface = android.graphics.Typeface.create(family, android.graphics.Typeface.NORMAL);
+        }
+        return monoTypeface;
+    }
+
     // Redraws chat lists, chats and profiles after a LumenGram setting changed.
     public static void settingsChanged() {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -27,6 +40,14 @@ public final class LumenUi {
 
     public static boolean showSeconds() {
         return LumenConfig.getBool(LumenConfig.SHOW_SECONDS);
+    }
+
+    public static boolean hideBlockedMessage(org.telegram.messenger.MessageObject message) {
+        return message != null && message.messageOwner != null
+            && message.messageOwner.from_id != null && message.messageOwner.from_id.user_id != 0
+            && LumenConfig.getBool(LumenConfig.HIDE_BLOCKED)
+            && MessagesController.getInstance(message.currentAccount).blockePeers
+                .indexOfKey(message.messageOwner.from_id.user_id) >= 0;
     }
 
     public static boolean hideStories() {

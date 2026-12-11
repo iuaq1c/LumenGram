@@ -63,6 +63,14 @@ void SetHideFolderCounters(bool hide);
 
 [[nodiscard]] bool PlainReplies();
 void SetPlainReplies(bool plain);
+[[nodiscard]] bool WideMessages();
+void SetWideMessages(bool wide);
+[[nodiscard]] bool HideAds();
+void SetHideAds(bool hide);
+[[nodiscard]] bool HideBlockedMessages();
+void SetHideBlockedMessages(bool hide);
+[[nodiscard]] bool RoundStickers();
+void SetRoundStickers(bool round);
 
 [[nodiscard]] bool ServiceTime();
 void SetServiceTime(bool show);

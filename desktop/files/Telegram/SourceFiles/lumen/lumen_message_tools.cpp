@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lumen/lumen_message_history.h"
 #include "lumen/lumen_peer_info.h"
 #include "lumen/lumen_settings.h"
+#include "lumen/lumen_new_features.h"
 #include "main/main_session.h"
 #include "main/session/session_show.h"
 #include "settings/settings_common.h"
@@ -181,11 +182,13 @@ void AddMessageTools(
 		return;
 	}
 	const auto itemId = item->fullId();
-	menu->addAction(tr::lng_lumen_message_details(tr::now), [=] {
-		if (const auto strong = show->session().data().message(itemId)) {
-			ShowMessageDetails(show, strong);
-		}
-	}, &st::menuIconInfo);
+	if (!FeatureEnabled("shouldHideMenuDetails")) {
+		menu->addAction(tr::lng_lumen_message_details(tr::now), [=] {
+			if (const auto strong = show->session().data().message(itemId)) {
+				ShowMessageDetails(show, strong);
+			}
+		}, &st::menuIconInfo);
+	}
 	if (HasEditHistory(item)) {
 		menu->addAction(tr::lng_lumen_edit_history(tr::now), [=] {
 			if (const auto strong = show->session().data().message(itemId)) {

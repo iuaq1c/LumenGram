@@ -83,6 +83,9 @@ const std::vector<QString> &AppIcons() {
 		u"line"_q,
 		u"neon"_q,
 		u"pixel"_q,
+		u"amethyst"_q,
+		u"lagoon"_q,
+		u"ember"_q,
 	};
 	return result;
 }

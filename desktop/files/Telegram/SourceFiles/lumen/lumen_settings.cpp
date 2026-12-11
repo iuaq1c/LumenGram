@@ -5,6 +5,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "lumen/lumen_settings.h"
+#include "lumen/lumen_new_features.h"
 
 #include "api/api_updates.h"
 #include "core/application.h"
@@ -29,6 +30,7 @@ constexpr auto kHideStoriesPref = "lumen/hide_stories"_cs;
 constexpr auto kSquareUserpicsPref = "lumen/square_userpics"_cs;
 constexpr auto kHideFolderCountersPref = "lumen/hide_folder_counters"_cs;
 constexpr auto kPlainRepliesPref = "lumen/plain_replies"_cs;
+constexpr auto kWideMessagesPref = "lumen/wide_messages"_cs;
 constexpr auto kServiceTimePref = "lumen/service_time"_cs;
 constexpr auto kHideSimilarChannelsPref = "lumen/hide_similar_channels"_cs;
 
@@ -40,6 +42,7 @@ struct AppearanceCache {
 	bool hideFolderCounters = false;
 	bool squareUserpics = false;
 	bool plainReplies = false;
+	bool wideMessages = false;
 	bool serviceTime = false;
 	bool hideSimilarChannels = false;
 	rpl::variable<bool> hideStories = false;
@@ -59,6 +62,7 @@ struct AppearanceCache {
 			kSquareUserpicsPref);
 		result.hideStories = settings.readPref<bool>(kHideStoriesPref);
 		result.plainReplies = settings.readPref<bool>(kPlainRepliesPref);
+		result.wideMessages = settings.readPref<bool>(kWideMessagesPref);
 		result.serviceTime = settings.readPref<bool>(kServiceTimePref);
 		result.hideSimilarChannels = settings.readPref<bool>(
 			kHideSimilarChannelsPref);
@@ -250,6 +254,40 @@ void SetHideFolderCounters(bool hide) {
 
 bool PlainReplies() {
 	return Appearance().plainReplies;
+}
+
+bool WideMessages() {
+	return Appearance().wideMessages;
+}
+
+bool HideAds() {
+	return FeatureEnabled("shouldHideAds", true);
+}
+
+bool RoundStickers() {
+	return FeatureEnabled("shouldRoundStickers");
+}
+
+void SetRoundStickers(bool round) {
+	SetFeatureEnabled("shouldRoundStickers", round);
+}
+
+bool HideBlockedMessages() {
+	return FeatureEnabled("shouldHideBlockedMessages");
+}
+
+void SetHideBlockedMessages(bool hide) {
+	SetFeatureEnabled("shouldHideBlockedMessages", hide);
+}
+
+void SetHideAds(bool hide) {
+	SetFeatureEnabled("shouldHideAds", hide);
+}
+
+void SetWideMessages(bool wide) {
+	Appearance().wideMessages = wide;
+	Core::App().settings().writePref<bool>(kWideMessagesPref, wide);
+	Core::App().saveSettingsDelayed();
 }
 
 void SetPlainReplies(bool plain) {

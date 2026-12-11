@@ -42,6 +42,7 @@ public final class LumenMessageTools {
     public static final int OPTION_BOOKMARK = 901;
     public static final int OPTION_SCREENSHOT = 902;
     public static final int OPTION_READ_ALOUD = 903;
+    public static final int OPTION_GIF_PLAYBACK = 904;
 
     private static final String PREF_BOOKMARKS = "bookmarks";
     private static final int MAX_BOOKMARKS = 500;
@@ -69,9 +70,16 @@ public final class LumenMessageTools {
         if (message == null || message.getId() <= 0 || message.isSponsored()) {
             return;
         }
-        items.add(t("MessageDetails"));
-        options.add(OPTION_DETAILS);
-        icons.add(R.drawable.msg_info);
+        if (message.isGif()) {
+            items.add(t(message.gifState == 1 ? "GifPlay" : "GifPause"));
+            options.add(OPTION_GIF_PLAYBACK);
+            icons.add(R.drawable.msg_gif);
+        }
+        if (!LumenConfig.getBool("shouldHideMenuDetails")) {
+            items.add(t("MessageDetails"));
+            options.add(OPTION_DETAILS);
+            icons.add(R.drawable.msg_info);
+        }
         final boolean bookmarked = isBookmarked(message.getDialogId(), message.getId());
         items.add(t(bookmarked ? "BookmarkRemove" : "BookmarkAdd"));
         options.add(OPTION_BOOKMARK);
@@ -79,7 +87,7 @@ public final class LumenMessageTools {
         items.add(t("Screenshot"));
         options.add(OPTION_SCREENSHOT);
         icons.add(R.drawable.msg_screencast);
-        if (!TextUtils.isEmpty(textOf(message))) {
+        if (!LumenConfig.getBool("shouldHideMenuReadAloud") && !TextUtils.isEmpty(textOf(message))) {
             final boolean speaking = tts != null && tts.isSpeaking();
             items.add(t(speaking ? "StopReading" : "ReadAloud"));
             options.add(OPTION_READ_ALOUD);
@@ -90,6 +98,21 @@ public final class LumenMessageTools {
     // Returns true when the option belongs to LumenGram and was handled.
     public static boolean process(ChatActivity chat, int option, MessageObject message) {
         switch (option) {
+            case OPTION_GIF_PLAYBACK:
+                final RecyclerListView list = chat.getChatListView();
+                for (int i = 0; list != null && i < list.getChildCount(); i++) {
+                    View child = list.getChildAt(i);
+                    if (child instanceof ChatMessageCell) {
+                        ChatMessageCell cell = (ChatMessageCell) child;
+                        MessageObject current = cell.getMessageObject();
+                        if (current != null && current.getId() == message.getId()
+                            && current.getDialogId() == message.getDialogId()) {
+                            cell.toggleLumenGifPlayback();
+                            break;
+                        }
+                    }
+                }
+                return true;
             case OPTION_DETAILS:
                 showDetails(chat, message);
                 return true;

@@ -39,6 +39,7 @@ public class LumenToolsActivity extends UniversalFragment {
     private static final int VOICE_SEARCH = 12;
     private static final int WRAPPED = 13;
     private static final int LISTENING = 14;
+    private static final int READ_ALL = 15;
     private static final int TEMPLATE_FIRST = 1000;
 
     private static final int[] FOCUS_MINUTES = {25, 50, 90};
@@ -91,6 +92,7 @@ public class LumenToolsActivity extends UniversalFragment {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(t("ToolsTitle")));
+        items.add(UItem.asButton(READ_ALL, R.drawable.msg_select, t("ReadAllDialogs")));
         items.add(UItem.asCheck(UNDO_SEND, t("UndoSend")).setChecked(LumenConfig.getBool(LumenConfig.UNDO_SEND)));
         items.add(UItem.asButton(BOOKMARKS, R.drawable.msg_fave, t("BookmarksTitle"), String.valueOf(LumenMessageTools.bookmarks().size())));
         items.add(UItem.asButton(VOICE_SEARCH, R.drawable.msg_voice_unmuted, t("VoiceSearchTitle")));
@@ -157,6 +159,26 @@ public class LumenToolsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case READ_ALL:
+                final org.telegram.messenger.MessagesController controller = getMessagesController();
+                final ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
+                for (int i = 0; i < controller.dialogs_dict.size(); i++) {
+                    TLRPC.Dialog dialog = controller.dialogs_dict.valueAt(i);
+                    if (!(dialog instanceof TLRPC.TL_dialogFolder)
+                        && (dialog.unread_count > 0 || dialog.unread_mark || dialog.unread_mentions_count > 0)) {
+                        unread.add(dialog);
+                    }
+                }
+                for (TLRPC.Dialog dialog : unread) {
+                    if (controller.isForum(dialog.id) || controller.isMonoForumWithManageRights(dialog.id)) {
+                        controller.markAllTopicsAsRead(dialog.id);
+                    }
+                    controller.markMentionsAsRead(dialog.id, 0);
+                    controller.markDialogAsRead(dialog.id, dialog.top_message, dialog.top_message,
+                        dialog.last_message_date, false, 0, 0, true, 0);
+                }
+                update();
+                return;
             case UNDO_SEND:
                 LumenConfig.setBool(LumenConfig.UNDO_SEND, !LumenConfig.getBool(LumenConfig.UNDO_SEND));
                 update();

@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/wrap/vertical_layout.h"
 #include "ui/rp_widget.h"
 #include "window/window_session_controller.h"
+#include "window/notifications_manager.h"
 #include "styles/style_boxes.h"
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
@@ -450,6 +451,59 @@ void AddMessageToggle(
 }
 
 void AddMessageOptions(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+	const auto composerButton = builder.addButton({
+		.id = u"lumengram/composer-size"_q,
+		.title = tr::lng_lumen_composer_size(),
+		.icon = { &st::menuIconEdit },
+		.keywords = { u"input"_q, u"composer"_q, u"height"_q },
+	});
+	if (composerButton && controller) {
+		composerButton->setClickedCallback([=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				SingleChoiceBox(box, {
+					.title = tr::lng_lumen_composer_size(),
+					.options = {
+						tr::lng_lumen_composer_normal(tr::now),
+						tr::lng_lumen_composer_compact(tr::now),
+						tr::lng_lumen_composer_expanded(tr::now),
+					},
+					.initialSelection = std::clamp(Lumen::FeatureMode("composerSize"), 0, 2),
+					.callback = [](int index) { Lumen::SetFeatureMode("composerSize", index); },
+				});
+			}));
+		});
+	}
+	const auto widthButton = builder.addButton({
+		.id = u"lumengram/message-width"_q,
+		.title = tr::lng_lumen_message_width(),
+		.icon = { &st::menuIconReply },
+		.keywords = { u"width"_q, u"messages"_q },
+	});
+	if (widthButton && controller) {
+		widthButton->setClickedCallback([=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setTitle(tr::lng_lumen_message_width());
+				const auto saved = Lumen::FeatureText("messageWidth");
+				const auto field = box->addRow(object_ptr<Ui::InputField>(
+					box, st::defaultInputField, Ui::InputField::Mode::SingleLine,
+					tr::lng_lumen_message_width(), saved.isEmpty() ? u"768"_q : saved));
+				field->setMaxLength(4);
+				box->setFocusCallback([=] { field->setFocusFast(); });
+				box->addButton(tr::lng_settings_save(), [=] {
+					auto ok = false;
+					const auto width = field->getLastText().toInt(&ok);
+					if (!ok || width < 320 || width > 1600) {
+						field->showError();
+						return;
+					}
+					Lumen::SetFeatureText("messageWidth", QString::number(width));
+					box->closeBox();
+				});
+				box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
+			}));
+		});
+	}
 	builder.addSkip();
 	builder.addSubsectionTitle({
 		.id = u"lumengram/messages"_q,
@@ -457,6 +511,73 @@ void AddMessageOptions(SectionBuilder &builder) {
 		.keywords = { u"messages"_q, u"bubbles"_q, u"appearance"_q },
 	});
 	AddBubbleRadius(builder);
+	AddMessageToggle(
+		builder,
+		u"lumengram/top-center-notifications"_q,
+		tr::lng_lumen_top_center_notifications(),
+		&st::menuIconSchedule,
+		[] { return Lumen::FeatureEnabled("topCenterNotifications"); },
+		[](bool enabled) {
+			Lumen::SetFeatureEnabled("topCenterNotifications", enabled);
+			Core::App().notifications().notifySettingsChanged(Window::Notifications::ChangeType::Corner);
+		},
+		{ u"notifications"_q, u"top"_q, u"center"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/ignore-content-restrictions"_q,
+		tr::lng_lumen_ignore_content_restrictions(),
+		&st::menuIconForward,
+		[] { return Lumen::FeatureEnabled("ignoreContentRestrictions", true); },
+		[](bool enabled) { Lumen::SetFeatureEnabled("ignoreContentRestrictions", enabled); },
+		{ u"copy"_q, u"download"_q, u"forward"_q, u"protected"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/save-view-once"_q,
+		tr::lng_lumen_save_view_once(),
+		&st::menuIconDownload,
+		[] { return Lumen::FeatureEnabled("allowSavingViewOnce"); },
+		[](bool enabled) { Lumen::SetFeatureEnabled("allowSavingViewOnce", enabled); },
+		{ u"save"_q, u"download"_q, u"view once"_q, u"ephemeral"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/hide-menu-details"_q,
+		tr::lng_lumen_hide_menu_details(),
+		&st::menuIconInfo,
+		[] { return Lumen::FeatureEnabled("shouldHideMenuDetails"); },
+		[](bool hide) { Lumen::SetFeatureEnabled("shouldHideMenuDetails", hide); },
+		{ u"context"_q, u"menu"_q, u"details"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/rounded-stickers"_q,
+		tr::lng_lumen_rounded_stickers(),
+		&st::menuIconPalette,
+		Lumen::RoundStickers,
+		Lumen::SetRoundStickers,
+		{ u"rounded"_q, u"stickers"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/hide-blocked"_q,
+		tr::lng_lumen_hide_blocked(),
+		&st::menuIconDelete,
+		Lumen::HideBlockedMessages,
+		Lumen::SetHideBlockedMessages,
+		{ u"blocked"_q, u"messages"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/hide-ads"_q,
+		tr::lng_lumen_hide_ads(),
+		&st::menuIconDelete,
+		Lumen::HideAds,
+		Lumen::SetHideAds,
+		{ u"ads"_q, u"sponsored"_q });
+	AddMessageToggle(
+		builder,
+		u"lumengram/wide-messages"_q,
+		tr::lng_lumen_wide_messages(),
+		&st::menuIconReply,
+		Lumen::WideMessages,
+		Lumen::SetWideMessages,
+		{ u"wide"_q, u"width"_q, u"messages"_q });
 	AddMessageToggle(
 		builder,
 		u"lumengram/undo-send"_q,
