@@ -1,11 +1,11 @@
 {
   "baseRepository": "https://github.com/telegramdesktop/tdesktop.git",
-  "baseCommit": "fab79561cf8030eade9d0098bc438346b8c39261",
-  "patch": "working-tree.patch",
-  "instructions": "Check out baseCommit, apply working-tree.patch with git apply, then copy the contents of added/ into the checkout. Follow base-project build instructions and provide your own Telegram API build settings. Signing credentials and local build outputs are excluded.",
-  "releaseVersion": "1.6.0",
+  "baseCommit": "9c7a5c6e2981217889822d18931b10a25316fadd",
+  "patch": "lumengram-desktop.patch",
+  "instructions": "Check out baseCommit with submodules, apply lumengram-desktop.patch using git apply, then copy files/ over the checkout. Supply your own Telegram API and signing configuration.",
+  "releaseVersion": "1.7.0",
   "configuration": "Release",
   "productionLinkerOption": "/DEBUG:NONE",
-  "buildNote": "Release compiled with MSVC and linked using LLD with /DEBUG:NONE. In the generated Telegram.vcxproj remove the 12 explicit lib_crl Object inputs already contained in lib_base.lib, set Release GenerateDebugInformation=false, then use MSBuild LinkToolExe=lld-link.exe and LinkToolPath to the linker directory. Provide the NDK LLVM bin directory on PATH. Verification also used a full Debug build.",
+  "buildNote": "Telegram Desktop v7.6.0. Build Release with MSVC x64 v143, Qt 6.11.2 and LTO disabled. Use the upstream Rust and WebRTC dependencies pinned by prepare.py. Link Telegram with LLVM LLD and /DEBUG:NONE. Include modules/x64/TelegramWidgetHelper.exe and modules/x64/d3d/d3dcompiler_47.dll.",
   "productionLinker": "LLVM LLD 18.0.3 from Android NDK 27.2.12479018"
 }

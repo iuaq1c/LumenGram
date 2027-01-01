@@ -9862,7 +9862,7 @@ zi)D-2;2i`Rfjym=19|X@#w_N=ZH!kDuiiNN;-*~8i`$SZ;!*z~jz*x>Nr}`CHr)u+
 s8_Rlq&P0x^SIqVLa)u5vibvr82T0k$y|T(e8UO$Q07*qoM6N<$g8HEPX#fBK
 
 diff --git a/gradle.properties b/gradle.properties
-index 28e361e..abeb242 100644
+index 28e361e..3ea63af 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -13,9 +13,9 @@
@@ -9872,8 +9872,8 @@ index 28e361e..abeb242 100644
 -APP_VERSION_CODE=7183
 -APP_VERSION_NAME=13.0.3
 -APP_PACKAGE=org.telegram.messenger
-+APP_VERSION_CODE=7186
-+APP_VERSION_NAME=1.6.0
++APP_VERSION_CODE=7187
++APP_VERSION_NAME=1.7.0
 +APP_PACKAGE=ru.tunexa.lumengram.app
  IS_PRIVATE=false
  RELEASE_KEY_PASSWORD=android

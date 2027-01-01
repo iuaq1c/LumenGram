@@ -182,19 +182,18 @@ LumenGram построен на исходном коде официальных
 - Подпишитесь на [@lumengram_bot](https://t.me/lumengram_bot?start=subscribe) — он пришлёт сообщение, когда выйдет новая версия.
 - У разработчика LumenGram и у тех, кто [поддержал проект](https://tunexa.ru/lumengram/donate), рядом с именем есть особый значок — его видят все пользователи LumenGram.
 
-## 🆕 Что нового в 1.6.0
+## 🆕 Что нового в 1.7.0
 
-- 🌐 **WEB-прокси** — Telegram без VPN через встроенный браузер, стабильно даже на мобильном интернете.
-- ⚙️ Прокси включается и настраивается сам, адрес сервера обновляется при каждом запуске.
-- 🛡 Работает даже без доступа к сайту: адрес прокси зашит в приложение.
-- 📱 Android сам переходит на новый сервер и убирает устаревшие прокси из списка.
+- Клиент обновлён до Telegram Desktop 7.6.0 со слоем API 239. В чатах теперь отображаются виджеты Telegram.
+- Если формат вложения неизвестен, LumenGram показывает текст сообщения или подпись, когда Telegram их передаёт.
+- При обновлении распакуйте ZIP целиком и замените LumenGram.exe и папки modules и vosk. Сохраните папку tdata. Для виджетов нужен modules/x64/TelegramWidgetHelper.exe.
 
 ## 📥 Скачать
 
 | Платформа | Требования | Файл |
 |---|---|---|
-| 🪟 **Windows** | Windows 10 и 11, 64-бит | [`LumenGram-1.6.0-win64.zip`](https://tunexa.ru/downloads/lumengram/1.6.0/LumenGram-1.6.0-win64.zip) — портативная версия, установка не нужна |
-| 🤖 **Android** | Android 6.0 и новее | [`LumenGram-1.6.0-android.apk`](https://tunexa.ru/downloads/lumengram/1.6.0/LumenGram-1.6.0-android.apk) |
+| 🪟 **Windows** | Windows 10 и 11, 64-бит | [`LumenGram-1.7.0-win64.zip`](https://tunexa.ru/downloads/lumengram/1.7.0/LumenGram-1.7.0-win64.zip) — портативная версия, установка не нужна |
+| 🤖 **Android** | Android 6.0 и новее | [`LumenGram-1.7.0-android.apk`](https://tunexa.ru/downloads/lumengram/1.7.0/LumenGram-1.7.0-android.apk) |
 | 🌐 **Браузер** | Любой современный браузер | [**web.tunexa.ru**](https://web.tunexa.ru/) — ничего не нужно устанавливать, работает без VPN |
 
 Все файлы также доступны на сайте: **[tunexa.ru/docs/lumengram](https://tunexa.ru/docs/lumengram)**. Контрольные суммы SHA-256 указаны на этой странице сайта — сверьте их перед установкой.

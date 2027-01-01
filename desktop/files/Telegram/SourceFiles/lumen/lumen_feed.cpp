@@ -187,7 +187,7 @@ int FeedPost::resizeGetHeight(int newWidth) {
 }
 
 void FeedPost::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	PainterHighQualityEnabler hq(p);
 
 	const auto padding = style::ConvertScale(kPadding);
@@ -213,7 +213,7 @@ void FeedPost::paintEvent(QPaintEvent *e) {
 		width());
 	p.setPen(st::windowSubTextFg);
 	p.setFont(st::normalFont);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(p,
 		titleLeft,
 		padding + userpic - st::normalFont->height,
 		width(),
@@ -266,7 +266,7 @@ void FeedPost::paintEvent(QPaintEvent *e) {
 		top += skip;
 		p.setPen(st::windowSubTextFg);
 		p.setFont(st::normalFont);
-		p.drawTextRight(padding, top, width(), _views);
+		Ui::DrawTextRight(p, padding, top, width(), _views);
 	}
 }
 

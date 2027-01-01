@@ -1,8 +1,31 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 59477e2..061d810 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -44,6 +44,9 @@ if (NOT DESKTOP_APP_USE_PACKAGED AND WIN32)
+ endif()
+ 
+ include(cmake/variables.cmake)
++if (WIN32 AND EXISTS "${CMAKE_BINARY_DIR}/rust76/tdesktop_rust/out/include/tmath")
++    set(libs_loc "${CMAKE_BINARY_DIR}/rust76")
++endif()
+ include(cmake/nice_target_sources.cmake)
+ include(cmake/target_compile_options_if_exists.cmake)
+ include(cmake/target_link_frameworks.cmake)
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 19606db..79c7b01 100644
+index 883c510..54c6df6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1506,6 +1506,69 @@ PRIVATE
+@@ -104,7 +104,7 @@ PRIVATE
+     tdesktop::td_webauthn
+     desktop-app::lib_webrtc
+     desktop-app::lib_base
+-    desktop-app::lib_crl
++    $<$<NOT:$<PLATFORM_ID:Windows>>:desktop-app::lib_crl>
+     desktop-app::lib_ui
+     desktop-app::lib_tl
+     desktop-app::lib_spellcheck
+@@ -1886,6 +1886,69 @@ PRIVATE
      layout/layout_document_generic_preview.h
      layout/layout_item_base.cpp
      layout/layout_item_base.h
@@ -72,7 +95,7 @@ index 19606db..79c7b01 100644
      main/main_account.cpp
      main/main_account.h
      main/main_app_config.cpp
-@@ -2654,6 +2717,8 @@ if (MSVC)
+@@ -3422,6 +3485,8 @@ if (MSVC)
      target_link_libraries(Telegram
      PRIVATE
          delayimp
@@ -81,14 +104,6 @@ index 19606db..79c7b01 100644
      )
      target_link_options(Telegram
      PRIVATE
-@@ -2671,6 +2736,7 @@ if (MSVC)
-         /DELAYLOAD:oleaut32.dll
-         /DELAYLOAD:shlwapi.dll
-         /DELAYLOAD:iphlpapi.dll
-+        /DELAYLOAD:dnsapi.dll
-         /DELAYLOAD:gdiplus.dll
-         /DELAYLOAD:version.dll
-         /DELAYLOAD:dwmapi.dll
 diff --git a/Telegram/Resources/art/icon128.png b/Telegram/Resources/art/icon128.png
 index fc96863ef6faf4b9e64da9556025ac1846f3742f..df5996fdd72f0026031c2ac3218e33645cba97bc 100644
 GIT binary patch
@@ -31514,10 +31529,10 @@ zrXI-N!qcZuDHHKsk!&&q;G~*TBaj+_)Ci<TAT<L2zY+KclOy??3=c%I00000NkvXX
 Hu0mjf3D9?0
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
-index 287a23a..3feae35 100644
+index b1b82be..1a5555b 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -886,6 +886,224 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -938,6 +938,224 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_settings_theme_classic" = "Classic";
  "lng_settings_theme_tinted" = "Tinted";
  "lng_settings_theme_night" = "Night";
@@ -31742,8 +31757,8 @@ index 287a23a..3feae35 100644
  "lng_settings_theme_accent_title" = "Choose accent color";
  "lng_settings_theme_system_accent_color" = "System accent color";
  "lng_settings_data_storage" = "Data and storage";
-@@ -9257,3 +9475,51 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- "lng_passcode_strength_advice_fine" = "This passcode is hard to guess.";
+@@ -9920,3 +10138,51 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_agent_key_missing" = "Connect an API key for this provider first.";
  
  // Keys finished
 +
@@ -31795,11 +31810,11 @@ index 287a23a..3feae35 100644
 +
 +"lng_lumen_portal_web" = "Portal · Web";
 diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/qrc/telegram/telegram.qrc
-index 6c966a1..b9c398c 100644
+index 1e71197..7634933 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -7,6 +7,20 @@
-     <file alias="art/affiliate_logo.png">../../art/affiliate_logo.png</file>
+@@ -8,6 +8,20 @@
+     <file alias="art/version.bin">../../art/version.bin</file>
      <file alias="art/logo_256.png">../../art/logo_256.png</file>
      <file alias="art/logo_256_no_margin.png">../../art/logo_256_no_margin.png</file>
 +    <file alias="art/lumen_icons/night.png">../../art/lumen_icons/night.png</file>
@@ -31819,7 +31834,7 @@ index 6c966a1..b9c398c 100644
      <file alias="art/themeimage.jpg">../../art/themeimage.jpg</file>
      <file alias="art/round_placeholder.jpg">../../art/round_placeholder.jpg</file>
      <file alias="art/cocoon.webp">../../art/cocoon.webp</file>
-@@ -16,6 +30,9 @@
+@@ -26,6 +40,9 @@
      <file alias="day-blue.tdesktop-theme">../../day-blue.tdesktop-theme</file>
      <file alias="night.tdesktop-theme">../../night.tdesktop-theme</file>
      <file alias="night-green.tdesktop-theme">../../night-green.tdesktop-theme</file>
@@ -31830,17 +31845,17 @@ index 6c966a1..b9c398c 100644
      <file alias="night-custom-base.tdesktop-theme">../../night-custom-base.tdesktop-theme</file>
      <file alias="icons/calls/hands.lottie">../../icons/calls/hands.lottie</file>
 diff --git a/Telegram/Resources/winrc/Telegram.rc b/Telegram/Resources/winrc/Telegram.rc
-index 62080c7..084136c 100644
+index c48afb5..a38d9e1 100644
 --- a/Telegram/Resources/winrc/Telegram.rc
 +++ b/Telegram/Resources/winrc/Telegram.rc
 @@ -44,8 +44,8 @@ IDI_ICON1               ICON                    "..\\art\\icon256.ico"
  //
  
  VS_VERSION_INFO VERSIONINFO
-- FILEVERSION 7,3,1,0
-- PRODUCTVERSION 7,3,1,0
-+ FILEVERSION 1,6,0,0
-+ PRODUCTVERSION 1,6,0,0
+- FILEVERSION 7,6,0,0
+- PRODUCTVERSION 7,6,0,0
++ FILEVERSION 1,7,0,0
++ PRODUCTVERSION 1,7,0,0
   FILEFLAGSMASK 0x3fL
  #ifdef _DEBUG
   FILEFLAGS 0x1L
@@ -31850,25 +31865,25 @@ index 62080c7..084136c 100644
          BEGIN
 -            VALUE "CompanyName", "Telegram FZ-LLC"
 -            VALUE "FileDescription", "Telegram Desktop"
--            VALUE "FileVersion", "7.3.1.0"
+-            VALUE "FileVersion", "7.6.0.0"
 +            VALUE "CompanyName", "LumenGram"
 +            VALUE "FileDescription", "LumenGram Desktop"
-+            VALUE "FileVersion", "1.6.0.0"
++            VALUE "FileVersion", "1.7.0.0"
              VALUE "LegalCopyright", "Copyright (C) 2014-2026"
 -            VALUE "ProductName", "Telegram Desktop"
--            VALUE "ProductVersion", "7.3.1.0"
+-            VALUE "ProductVersion", "7.6.0.0"
 +            VALUE "ProductName", "LumenGram Desktop"
-+            VALUE "ProductVersion", "1.6.0.0"
++            VALUE "ProductVersion", "1.7.0.0"
          END
      END
      BLOCK "VarFileInfo"
 diff --git a/Telegram/SourceFiles/AGENTS.md b/Telegram/SourceFiles/AGENTS.md
-index 0b16605..04aca25 100644
+index a16f90e..2a04c55 100644
 --- a/Telegram/SourceFiles/AGENTS.md
 +++ b/Telegram/SourceFiles/AGENTS.md
-@@ -386,6 +386,12 @@ This atlas divides Telegram Desktop's sources into named areas, ordered from fou
- - Paths: `SourceFiles/platform/`, `SourceFiles/webauthn/`, `SourceFiles/data/data_passkey_deserialize*`, `SourceFiles/menu/menu_dock*`, `SourceFiles/_other/startup_task_win.cpp`
- - Linux, macOS and Windows implementations behind `platform_*.h`: native window and title, notification backends, tray, launcher and autostart, file dialogs, overlay helpers, OCR, translation providers, wallet key protection, passkeys with caBLE and FIDO2, the Touch Bar and the Dock menu. It must not hold cross-platform feature logic. Today it also holds the shared caBLE passkey protocol, ceremony and QR box in `webauthn/`, which every OS backend calls; that belongs in a passkeys feature area, which does not exist yet.
+@@ -394,6 +394,12 @@ This atlas divides Telegram Desktop's sources into named areas, ordered from fou
+ - Paths: `SourceFiles/platform/`, `SourceFiles/webauthn/`, `SourceFiles/data/data_passkey_deserialize*`, `SourceFiles/menu/menu_dock*`, `SourceFiles/_other/startup_task_win.cpp`, `SourceFiles/_other/widget_helper*`
+ - Linux, macOS and Windows implementations behind `platform_*.h`: native window and title, notification backends, tray, launcher and autostart, file dialogs, overlay helpers, OCR, translation providers, wallet key protection, passkeys with caBLE and FIDO2, the Touch Bar and the Dock menu, and the Qt-free `TelegramWidgetHelper` executable under the OS sandbox: its lockdown, the Mac App Store XPC services (widgets and code highlighting), the detached serving thread both macOS packages start, and the thin entry that serves whole widgets, or code highlighting in an instance started with `highlight`, through twidget's Rust serving (`_other/widget_helper_rust.cpp`). It must not hold cross-platform feature logic. Today it also holds the shared caBLE passkey protocol, ceremony and QR box in `webauthn/`, which every OS backend calls; that belongs in a passkeys feature area, which does not exist yet.
  
 +## Lumengram
 +
@@ -31880,17 +31895,17 @@ index 0b16605..04aca25 100644
  
  ### test — test tooling
 diff --git a/Telegram/SourceFiles/api/api_send_progress.cpp b/Telegram/SourceFiles/api/api_send_progress.cpp
-index 206520e..9076adb 100644
+index 5bf904a..830d586 100644
 --- a/Telegram/SourceFiles/api/api_send_progress.cpp
 +++ b/Telegram/SourceFiles/api/api_send_progress.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "api/api_send_progress.h"
  
+ #include "apiwrap.h"
 +#include "lumen/lumen_settings.h"
- #include "main/main_session.h"
- #include "history/history.h"
+ #include "base/unixtime.h"
  #include "data/data_peer.h"
+ #include "data/data_peer_values.h"
 @@ -153,7 +154,9 @@ void SendProgressManager::send(const Key &key, int progress) {
  
  bool SendProgressManager::skipRequest(const Key &key) const {
@@ -31903,20 +31918,19 @@ index 206520e..9076adb 100644
  	} else if (user->isSelf()) {
  		return true;
 diff --git a/Telegram/SourceFiles/api/api_transcribes.cpp b/Telegram/SourceFiles/api/api_transcribes.cpp
-index 7c6b271..b5f7c0c 100644
+index aef60bc..c08ed2f 100644
 --- a/Telegram/SourceFiles/api/api_transcribes.cpp
 +++ b/Telegram/SourceFiles/api/api_transcribes.cpp
-@@ -7,6 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "api/api_transcribes.h"
  
+ #include "api/api_common.h"
 +#include "lumen/lumen_transcribe.h"
 +#include "lumen/lumen_voice_index.h"
-+
- #include "apiwrap.h"
  #include "api/api_text_entities.h"
- #include "data/data_channel.h"
-@@ -56,6 +59,9 @@ void Transcribes::rate(not_null<HistoryItem*> item, bool isGood) {
+ #include "apiwrap.h"
+ #include "data/components/ephemeral_messages.h"
+@@ -112,6 +114,9 @@ void Transcribes::rate(not_null<HistoryItem*> item, bool isGood) {
  }
  
  bool Transcribes::freeFor(not_null<HistoryItem*> item) const {
@@ -31926,9 +31940,9 @@ index 7c6b271..b5f7c0c 100644
  	if (const auto channel = item->history()->peer->asMegagroup()) {
  		const auto owner = &channel->owner();
  		return channel->levelHint() >= owner->groupFreeTranscribeLevel();
-@@ -161,6 +167,11 @@ void Transcribes::apply(const MTPDupdateTranscribedAudio &update) {
- 	}
- 	const auto text = qs(update.vtext());
+@@ -305,6 +310,11 @@ void Transcribes::apply(const MTPDupdateTranscribedAudio &update) {
+ 		text,
+ 		j->second.round ? nullptr : update.vtimestamps());
  	j->second.result = text;
 +	if (!update.is_pending()) {
 +		if (const auto item = _session->data().message(i->second)) {
@@ -31938,7 +31952,7 @@ index 7c6b271..b5f7c0c 100644
  	j->second.pending = update.is_pending();
  	if (const auto item = _session->data().message(i->second)) {
  		if (j->second.roundview) {
-@@ -185,6 +196,10 @@ void Transcribes::load(not_null<HistoryItem*> item) {
+@@ -352,6 +362,10 @@ void Transcribes::load(not_null<HistoryItem*> item) {
  		}
  	};
  	const auto id = item->fullId();
@@ -31949,8 +31963,8 @@ index 7c6b271..b5f7c0c 100644
  	const auto requestId = _api.request(MTPmessages_TranscribeAudio(
  		item->history()->peer->input(),
  		MTP_int(item->id)
-@@ -236,6 +251,40 @@ void Transcribes::load(not_null<HistoryItem*> item) {
- 	entry.pending = false;
+@@ -519,6 +533,40 @@ void Transcribes::requestResize(FullMsgId id) {
+ 	}
  }
  
 +void Transcribes::loadLocally(not_null<HistoryItem*> item) {
@@ -31991,31 +32005,31 @@ index 7c6b271..b5f7c0c 100644
  	if (!item->isHistoryEntry() || item->isLocal()) {
  		return;
 diff --git a/Telegram/SourceFiles/api/api_transcribes.h b/Telegram/SourceFiles/api/api_transcribes.h
-index 7eef8a4..1069215 100644
+index ffb255c..6dfd357 100644
 --- a/Telegram/SourceFiles/api/api_transcribes.h
 +++ b/Telegram/SourceFiles/api/api_transcribes.h
-@@ -62,6 +62,7 @@ public:
- 
- private:
- 	void load(not_null<HistoryItem*> item);
+@@ -97,6 +97,7 @@ private:
+ 	void retireSaved(FullMsgId id);
+ 	void forget(FullMsgId id);
+ 	void requestResize(FullMsgId id);
 +	void loadLocally(not_null<HistoryItem*> item);
  	void summarize(not_null<HistoryItem*> item);
  
  	const not_null<Main::Session*> _session;
 diff --git a/Telegram/SourceFiles/api/api_updates.cpp b/Telegram/SourceFiles/api/api_updates.cpp
-index 4fbafd1..411c39d 100644
+index b5e7fee..1413af6 100644
 --- a/Telegram/SourceFiles/api/api_updates.cpp
 +++ b/Telegram/SourceFiles/api/api_updates.cpp
-@@ -16,6 +16,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_user_privacy.h"
- #include "api/api_unread_things.h"
- #include "api/api_transcribes.h"
+@@ -25,6 +25,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/unixtime.h"
+ #include "calls/calls_instance.h"
+ #include "chat_helpers/emoji_interactions.h"
 +#include "lumen/lumen_ghost.h"
 +#include "lumen/lumen_settings.h"
- #include "main/main_session.h"
- #include "main/main_account.h"
- #include "main/main_app_config.h"
-@@ -999,7 +1001,8 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
+ #include "chat_helpers/stickers_dice_pack.h"
+ #include "core/application.h"
+ #include "data/business/data_business_chatbots.h"
+@@ -1203,7 +1205,8 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
  	});
  
  	const auto &config = _session->serverConfig();
@@ -32025,7 +32039,7 @@ index 4fbafd1..411c39d 100644
  	int updateIn = config.onlineUpdatePeriod;
  	Assert(updateIn >= 0);
  	if (isOnline) {
-@@ -2128,6 +2131,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+@@ -2378,6 +2381,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
  			} else if (d.vstatus().type() == mtpc_userStatusOnline) {
  				cSetOtherOnline(
  					d.vstatus().c_userStatusOnline().vexpires().v);
@@ -32034,7 +32048,7 @@ index 4fbafd1..411c39d 100644
  		}
  	} break;
 diff --git a/Telegram/SourceFiles/api/api_who_reacted.cpp b/Telegram/SourceFiles/api/api_who_reacted.cpp
-index 6c8c4ad..2f38a38 100644
+index 8b58413..90606ae 100644
 --- a/Telegram/SourceFiles/api/api_who_reacted.cpp
 +++ b/Telegram/SourceFiles/api/api_who_reacted.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32044,8 +32058,8 @@ index 6c8c4ad..2f38a38 100644
 +#include "lumen/lumen_settings.h"
  
  #include "api/api_global_privacy.h"
- #include "history/history_item.h"
-@@ -704,25 +705,28 @@ QString FormatReadDate(TimeId date, const QDateTime &now) {
+ #include "apiwrap.h"
+@@ -709,25 +710,28 @@ QString FormatReadDate(TimeId date, const QDateTime &now) {
  		return {};
  	}
  	const auto parsed = base::unixtime::parse(date);
@@ -32078,20 +32092,20 @@ index 6c8c4ad..2f38a38 100644
  
  bool WhoReadExists(not_null<HistoryItem*> item) {
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 23afed5..42f8190 100644
+index 16c5cd5..71bf272 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -74,6 +74,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/random.h"
- #include "base/call_delayed.h"
- #include "lang/lang_keys.h"
+@@ -89,6 +89,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/data_web_page.h"
+ #include "history/view/controls/history_view_forward_panel.h"
 +#include "lumen/lumen_templates.h"
 +#include "lumen/lumen_undo_send.h"
 +#include "lumen/lumen_settings.h"
- #include "mainwidget.h"
- #include "boxes/add_contact_box.h"
- #include "mtproto/mtproto_config.h"
-@@ -1451,6 +1454,9 @@ void ApiWrap::markContentsRead(
+ #include "history/history.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
+@@ -1629,6 +1632,9 @@ void ApiWrap::markContentsRead(
  			markedIds.push_back(MTP_int(item->id));
  		}
  	}
@@ -32101,7 +32115,7 @@ index 23afed5..42f8190 100644
  	if (!markedIds.isEmpty()) {
  		request(MTPmessages_ReadMessageContents(
  			MTP_vector<MTPint>(markedIds)
-@@ -1469,6 +1475,8 @@ void ApiWrap::markContentsRead(
+@@ -1647,6 +1653,8 @@ void ApiWrap::markContentsRead(
  void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
  	if (!item->markContentsRead(true) || !item->isRegular()) {
  		return;
@@ -32110,13 +32124,13 @@ index 23afed5..42f8190 100644
  	}
  	const auto ids = MTP_vector<MTPint>(1, MTP_int(item->id));
  	if (const auto channel = item->history()->peer->asChannel()) {
-@@ -4758,6 +4766,12 @@ void ApiWrap::sendRichMessage(
- void ApiWrap::sendMessage(
- 		MessageToSend &&message,
- 		std::optional<MsgId> localMessageId) {
+@@ -5171,6 +5179,12 @@ void ApiWrap::sendMessage(
+ 		std::optional<MsgId> localMessageId,
+ 		Fn<void(bool)> finished,
+ 		bool commandOnly) {
 +	Lumen::ApplyTemplate(message.textWithTags);
 +	if (Lumen::DelaySend(message, [=, copy = message]() mutable {
-+		sendMessage(std::move(copy), localMessageId);
++		sendMessage(std::move(copy), localMessageId, finished, commandOnly);
 +	})) {
 +		return;
 +	}
@@ -32124,7 +32138,7 @@ index 23afed5..42f8190 100644
  	const auto peer = history->peer;
  	const auto &textWithTags = message.textWithTags;
 diff --git a/Telegram/SourceFiles/boxes/about_box.cpp b/Telegram/SourceFiles/boxes/about_box.cpp
-index 31c60aa..cfbaaa1 100644
+index 0d2a172..196ff1d 100644
 --- a/Telegram/SourceFiles/boxes/about_box.cpp
 +++ b/Telegram/SourceFiles/boxes/about_box.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -32133,9 +32147,9 @@ index 31c60aa..cfbaaa1 100644
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_branding.h"
  #include "ui/boxes/confirm_box.h"
- #include "ui/painter.h"
- #include "ui/rect.h"
-@@ -36,7 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/text/text_utilities.h"
+ #include "ui/widgets/buttons.h"
+@@ -37,7 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  namespace {
  
  rpl::producer<TextWithEntities> Text1() {
@@ -32144,7 +32158,7 @@ index 31c60aa..cfbaaa1 100644
  		lt_api_link,
  		tr::lng_about_text1_api(tr::url(u"https://core.telegram.org/api"_q)),
  		tr::marked);
-@@ -50,22 +51,22 @@ rpl::producer<TextWithEntities> Text2() {
+@@ -51,22 +52,22 @@ rpl::producer<TextWithEntities> Text2() {
  			"https://github.com/telegramdesktop/tdesktop/blob/master/LICENSE")),
  		lt_github_link,
  		rpl::single(tr::link(
@@ -32173,7 +32187,7 @@ index 31c60aa..cfbaaa1 100644
  
  	auto layout = box->verticalLayout();
  
-@@ -110,7 +111,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
+@@ -111,7 +112,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
  					"version of Telegram Desktop was copied "
  					"to the clipboard."));
  		} else {
@@ -32183,18 +32197,18 @@ index 31c60aa..cfbaaa1 100644
  	});
  
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 0602c0f..d1dbf19 100644
+index 9c81772..f5f7cac 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/platform/base_platform_last_input.h"
- #include "base/platform/base_platform_info.h"
- #include "base/platform/base_platform_process.h"
+@@ -47,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/ui_integration.h"
+ #include "core/update_checker.h"
+ #include "core/version.h"
 +#include "lumen/lumen_settings.h"
- #include "platform/platform_specific.h"
- #include "platform/platform_integration.h"
- #include "history/history.h"
-@@ -342,6 +343,7 @@ void Application::run() {
+ #include "countries/countries_manager.h"
+ #include "data/data_abstract_structure.h"
+ #include "data/data_channel.h"
+@@ -361,6 +362,7 @@ void Application::run() {
  	QCoreApplication::instance()->installTranslator(_translator.get());
  
  	style::StartManager(cScale());
@@ -32202,18 +32216,19 @@ index 0602c0f..d1dbf19 100644
  	Ui::Accessible::Init();
  	Ui::InitTextOptions();
  	Ui::StartCachedCorners();
-@@ -485,9 +487,7 @@ void Application::run() {
+@@ -508,10 +510,7 @@ void Application::run() {
  }
  
  void Application::autoRegisterUrlScheme() {
--	if (!OptionSkipUrlSchemeRegister.value()) {
+-	if (!OptionSkipUrlSchemeRegister.value()
+-		&& Test::AllowAutomaticUrlRegistration()) {
 -		InvokeQueued(this, [] { RegisterUrlScheme(); });
 -	}
 +	// LumenGram registers tg:// only from its settings, not to take links from Telegram.
  }
  
  void Application::showAccount(not_null<Main::Account*> account) {
-@@ -2104,7 +2104,7 @@ void Application::RegisterUrlScheme() {
+@@ -2324,7 +2323,7 @@ void Application::RegisterUrlScheme() {
  		.arguments = arguments,
  		.protocol = u"tg"_q,
  		.protocolName = u"Telegram Link"_q,
@@ -32222,7 +32237,7 @@ index 0602c0f..d1dbf19 100644
  		.longAppName = QCoreApplication::applicationName(),
  		.displayAppName = AppName.utf16(),
  		.displayAppDescription = AppName.utf16(),
-@@ -2115,7 +2115,7 @@ void Application::RegisterUrlScheme() {
+@@ -2335,7 +2334,7 @@ void Application::RegisterUrlScheme() {
  		.arguments = arguments,
  		.protocol = u"tonsite"_q,
  		.protocolName = u"TonSite Link"_q,
@@ -32231,7 +32246,7 @@ index 0602c0f..d1dbf19 100644
  		.longAppName = QCoreApplication::applicationName(),
  		.displayAppName = AppName.utf16(),
  		.displayAppDescription = AppName.utf16(),
-@@ -2126,7 +2126,7 @@ void Application::RegisterUrlScheme() {
+@@ -2346,7 +2345,7 @@ void Application::RegisterUrlScheme() {
  		.arguments = arguments,
  		.protocol = u"ton"_q,
  		.protocolName = u"Ton Link"_q,
@@ -32240,32 +32255,11 @@ index 0602c0f..d1dbf19 100644
  		.longAppName = QCoreApplication::applicationName(),
  		.displayAppName = AppName.utf16(),
  		.displayAppDescription = AppName.utf16(),
-diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index 2afcdd5..547212f 100644
---- a/Telegram/SourceFiles/core/crash_report_window.cpp
-+++ b/Telegram/SourceFiles/core/crash_report_window.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/update_checker.h"
- #include "core/ui_integration.h"
- #include "core/version.h"
-+#include "lumen/lumen_branding.h"
- #include "window/main_window.h"
- #include "platform/platform_specific.h"
- #include "base/zlib_help.h"
-@@ -40,7 +41,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
- 	setWindowIcon(Window::CreateIcon());
- 	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
- 
--	setWindowTitle(title.isEmpty() ? u"Telegram"_q : title);
-+	setWindowTitle(title.isEmpty() ? Lumen::kAppShortName.utf16() : title);
- 
- 	QPalette p(palette());
- 	p.setColor(QPalette::Window, QColor(255, 255, 255));
-diff --git a/Telegram/SourceFiles/core/external_control.cpp b/Telegram/SourceFiles/core/external_control.cpp
-index 43327bc..c9bb4c8 100644
---- a/Telegram/SourceFiles/core/external_control.cpp
-+++ b/Telegram/SourceFiles/core/external_control.cpp
-@@ -568,7 +568,7 @@ void RestoreTheme(const Window::Theme::Object &object) {
+diff --git a/Telegram/SourceFiles/core/control/external_control.cpp b/Telegram/SourceFiles/core/control/external_control.cpp
+index 383271c..c68101c 100644
+--- a/Telegram/SourceFiles/core/control/external_control.cpp
++++ b/Telegram/SourceFiles/core/control/external_control.cpp
+@@ -836,7 +836,7 @@ void RestoreTheme(const Window::Theme::Object &object) {
  		return blocked;
  	}
  	const auto was = Background()->themeObject();
@@ -32274,11 +32268,32 @@ index 43327bc..c9bb4c8 100644
  	const auto changed = (was.pathAbsolute != target) || (was.cloud.id != 0);
  	if (changed) {
  		ResetToSomeDefault();
+diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
+index 1af3ed3..b642e51 100644
+--- a/Telegram/SourceFiles/core/crash_report_window.cpp
++++ b/Telegram/SourceFiles/core/crash_report_window.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/ui_integration.h"
+ #include "core/update_checker.h"
+ #include "core/version.h"
++#include "lumen/lumen_branding.h"
+ #include "platform/platform_specific.h"
+ #include "window/main_window.h"
+ 
+@@ -39,7 +40,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
+ 	setWindowIcon(Window::CreateIcon());
+ 	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+ 
+-	setWindowTitle(title.isEmpty() ? u"Telegram"_q : title);
++	setWindowTitle(title.isEmpty() ? Lumen::kAppShortName.utf16() : title);
+ 
+ 	QPalette p(palette());
+ 	p.setColor(QPalette::Window, QColor(255, 255, 255));
 diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
-index b3b76e0..261e3d0 100644
+index c17daa7..89a69f5 100644
 --- a/Telegram/SourceFiles/core/launcher.cpp
 +++ b/Telegram/SourceFiles/core/launcher.cpp
-@@ -340,7 +340,7 @@ void Launcher::init() {
+@@ -357,7 +357,7 @@ void Launcher::init() {
  	prepareSettings();
  	initQtMessageLogging();
  
@@ -32288,19 +32303,18 @@ index b3b76e0..261e3d0 100644
  #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
  	// fallback session management is useless for tdesktop since it doesn't have
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
-index 18d91fb..958cf2d 100644
+index a906bec..6080e1f 100644
 --- a/Telegram/SourceFiles/core/ui_integration.cpp
 +++ b/Telegram/SourceFiles/core/ui_integration.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "core/ui_integration.h"
  
+ #include "api/api_feed_events.h"
 +#include "lumen/lumen_game.h"
-+
  #include "api/api_text_entities.h"
  #include "core/local_url_handlers.h"
  #include "core/file_utilities.h"
-@@ -420,6 +422,9 @@ bool UiIntegration::handleUrlClick(
+@@ -465,6 +466,9 @@ bool UiIntegration::handleUrlClick(
  	const auto url = context.value<ClickHandlerContext>().keepWebAuthTokens
  		? original
  		: UrlWithoutWebAuthTokens(original);
@@ -32311,7 +32325,7 @@ index 18d91fb..958cf2d 100644
  	if (Core::InternalPassportOrOAuthLink(local)) {
  		return true;
 diff --git a/Telegram/SourceFiles/core/version.h b/Telegram/SourceFiles/core/version.h
-index 2de2881..80e1355 100644
+index 063fe81..f94d2f1 100644
 --- a/Telegram/SourceFiles/core/version.h
 +++ b/Telegram/SourceFiles/core/version.h
 @@ -18,11 +18,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -32324,14 +32338,13 @@ index 2de2881..80e1355 100644
 -constexpr auto AppName = "Telegram Desktop"_cs;
 +constexpr auto AppName = "LumenGram Desktop"_cs;
  constexpr auto AppFile = "Telegram"_cs;
--constexpr auto AppVersion = 7003001;
--constexpr auto AppVersionStr = "7.3.1";
-+constexpr auto AppVersion = 7003002;
-+constexpr auto AppVersionStr = "1.6.0";
+ constexpr auto AppVersion = 7006000;
+-constexpr auto AppVersionStr = "7.6";
++constexpr auto AppVersionStr = "1.7.0";
  constexpr auto AppBetaVersion = false;
  constexpr auto AppAlphaVersion = TDESKTOP_ALPHA_VERSION;
 diff --git a/Telegram/SourceFiles/data/components/sponsored_messages.cpp b/Telegram/SourceFiles/data/components/sponsored_messages.cpp
-index ef97120..a890c4a 100644
+index ba1afc9..ffaa812 100644
 --- a/Telegram/SourceFiles/data/components/sponsored_messages.cpp
 +++ b/Telegram/SourceFiles/data/components/sponsored_messages.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32340,9 +32353,9 @@ index ef97120..a890c4a 100644
  #include "data/components/sponsored_messages.h"
 +#include "lumen/lumen_new_features.h"
  
- #include "api/api_text_entities.h"
  #include "api/api_peer_search.h" // SponsoredSearchResult
-@@ -325,6 +326,12 @@ bool SponsoredMessages::isTopBarFor(not_null<History*> history) const {
+ #include "api/api_text_entities.h"
+@@ -336,6 +337,12 @@ bool SponsoredMessages::isTopBarFor(not_null<History*> history) const {
  }
  
  void SponsoredMessages::request(not_null<History*> history, Fn<void()> done) {
@@ -32355,7 +32368,7 @@ index ef97120..a890c4a 100644
  	if (!canHaveFor(history)) {
  		return;
  	}
-@@ -364,6 +371,10 @@ void SponsoredMessages::requestForVideo(
+@@ -363,6 +370,10 @@ void SponsoredMessages::requestForVideo(
  		not_null<HistoryItem*> item,
  		Fn<void(SponsoredForVideo)> done) {
  	Expects(done != nullptr);
@@ -32367,19 +32380,18 @@ index ef97120..a890c4a 100644
  	if (!canHaveFor(item)) {
  		done({});
 diff --git a/Telegram/SourceFiles/data/data_channel.cpp b/Telegram/SourceFiles/data/data_channel.cpp
-index caf4932..07d6127 100644
+index ab1fdba..36d58e9 100644
 --- a/Telegram/SourceFiles/data/data_channel.cpp
 +++ b/Telegram/SourceFiles/data/data_channel.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_channel.h"
  
+ #include "api/api_chat_invite.h"
 +#include "lumen/lumen_new_features.h"
-+
  #include "api/api_credits.h"
  #include "api/api_global_privacy.h"
- #include "api/api_statistics.h"
-@@ -771,7 +773,8 @@ bool ChannelData::canAddAdmins() const {
+ #include "api/api_invite_links.h"
+@@ -770,7 +771,8 @@ bool ChannelData::canAddAdmins() const {
  }
  
  bool ChannelData::allowsForwarding() const {
@@ -32390,19 +32402,18 @@ index caf4932..07d6127 100644
  
  bool ChannelData::canViewMembers() const {
 diff --git a/Telegram/SourceFiles/data/data_chat.cpp b/Telegram/SourceFiles/data/data_chat.cpp
-index d468840..6982b84 100644
+index c5cbe3f..8d6719f 100644
 --- a/Telegram/SourceFiles/data/data_chat.cpp
 +++ b/Telegram/SourceFiles/data/data_chat.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "data/data_chat.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_invite_links.h"
+ #include "apiwrap.h"
 +#include "lumen/lumen_new_features.h"
-+
  #include "core/application.h"
- #include "data/data_user.h"
- #include "data/data_channel.h"
-@@ -65,7 +67,8 @@ ChatAdminRightsInfo ChatData::defaultAdminRights(not_null<UserData*> user) {
+ #include "data/notify/data_notify_settings.h"
+ #include "data/data_changes.h"
+@@ -65,7 +66,8 @@ ChatAdminRightsInfo ChatData::defaultAdminRights(not_null<UserData*> user) {
  }
  
  bool ChatData::allowsForwarding() const {
@@ -32413,19 +32424,19 @@ index d468840..6982b84 100644
  
  bool ChatData::canEditInformation() const {
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index b499715..3f3bacf 100644
+index 981ca93..a2ac2dd 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -25,6 +25,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -28,6 +28,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
  #include "data/data_user.h"
- #include "base/unixtime.h"
- #include "base/random.h"
+ #include "history/view/history_view_element.h"
 +#include "lumen/lumen_ghost.h"
 +#include "lumen/lumen_settings.h"
- #include "main/main_session.h"
- #include "window/notifications_manager.h"
  #include "history/history.h"
-@@ -737,6 +739,12 @@ void Histories::sendReadRequests() {
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
+@@ -795,6 +797,12 @@ void Histories::sendReadRequests() {
  void Histories::sendReadRequest(not_null<History*> history, State &state) {
  	Expects(state.willReadTill > state.sentReadTill);
  
@@ -32438,7 +32449,7 @@ index b499715..3f3bacf 100644
  	const auto tillId = state.sentReadTill = base::take(state.willReadTill);
  	state.willReadWhen = 0;
  	state.sentReadDone = false;
-@@ -1180,6 +1188,7 @@ int Histories::sendPreparedMessage(
+@@ -1297,6 +1305,7 @@ int Histories::sendPreparedMessage(
  					const MTPUpdates &result,
  					const MTP::Response &response) {
  				api->applyUpdates(result, randomId);
@@ -32447,7 +32458,7 @@ index b499715..3f3bacf 100644
  				finish();
  			}).fail([=](
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index ba79246..7601694 100644
+index c958289..b9392e4 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32456,17 +32467,17 @@ index ba79246..7601694 100644
  #include "data/data_peer.h"
 +#include "lumen/lumen_chat_meta.h"
  
- #include "api/api_sensitive_content.h"
- #include "data/data_user.h"
-@@ -29,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "apiwrap.h"
  #include "api/api_chat_participants.h"
+ #include "api/api_sensitive_content.h"
+@@ -38,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_app_config.h"
+ #include "main/main_domain.h"
 +#include "lumen/lumen_settings.h"
- #include "ui/boxes/confirm_box.h"
  #include "main/main_session.h"
  #include "main/main_session_settings.h"
-@@ -1302,6 +1304,8 @@ Ui::PeerUserpicShape PeerData::userpicShape() const {
+ #include "mtproto/mtproto_config.h"
+@@ -1390,6 +1392,8 @@ Ui::PeerUserpicShape PeerData::userpicShape() const {
  		? Ui::PeerUserpicShape::Forum
  		: isMonoforum()
  		? Ui::PeerUserpicShape::Monoforum
@@ -32475,7 +32486,7 @@ index ba79246..7601694 100644
  		: Ui::PeerUserpicShape::Circle;
  }
  
-@@ -1327,11 +1331,13 @@ const QString &PeerData::topBarNameText() const {
+@@ -1415,11 +1419,13 @@ const QString &PeerData::topBarNameText() const {
  }
  
  int PeerData::nameVersion() const {
@@ -32492,18 +32503,18 @@ index ba79246..7601694 100644
  	} else if (const auto broadcast = monoforumBroadcast()) {
  		return broadcast->name();
 diff --git a/Telegram/SourceFiles/data/data_replies_list.cpp b/Telegram/SourceFiles/data/data_replies_list.cpp
-index 7ddd752..6a1fbc8 100644
+index fd3ff07..3c41514 100644
 --- a/Telegram/SourceFiles/data/data_replies_list.cpp
 +++ b/Telegram/SourceFiles/data/data_replies_list.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/history.h"
- #include "history/history_item.h"
- #include "history/history_item_helpers.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "apiwrap.h"
+ #include "core/application.h"
 +#include "lumen/lumen_settings.h"
- #include "main/main_session.h"
- #include "data/data_histories.h"
- #include "data/data_session.h"
-@@ -1004,6 +1005,9 @@ void RepliesList::sendReadTillRequest() {
+ #include "data/data_changes.h"
+ #include "data/data_channel.h"
+ #include "data/data_forum.h"
+@@ -970,6 +971,9 @@ void RepliesList::sendReadTillRequest() {
  	}
  	const auto api = &_history->session().api();
  	api->request(base::take(_readRequestId)).cancel();
@@ -32514,7 +32525,7 @@ index 7ddd752..6a1fbc8 100644
  	_readRequestId = api->request(MTPmessages_ReadDiscussion(
  		_history->peer->input(),
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
-index d93703b..5039f2a 100644
+index 32c1546..7ec7cd7 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
 @@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -32522,10 +32533,10 @@ index d93703b..5039f2a 100644
  #include "data/data_session.h"
  
 +#include "lumen/lumen_message_history.h"
- #include "main/main_session.h"
- #include "main/main_session_settings.h"
- #include "main/main_app_config.h"
-@@ -3361,6 +3362,9 @@ void Session::processMessagesDeleted(
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+ #include "api/api_premium.h"
+@@ -3499,6 +3500,9 @@ void Session::processMessagesDeleted(
  	for (const auto &messageId : data) {
  		const auto i = list ? list->find(messageId.v) : Messages::iterator();
  		if (list && i != list->end()) {
@@ -32533,9 +32544,9 @@ index d93703b..5039f2a 100644
 +				continue;
 +			}
  			const auto history = i->second->history();
+ 			history->rememberDeletedMessage(messageId.v);
  			toDestroy.push_back(i->second);
- 			historiesToCheck.emplace(history);
-@@ -3386,6 +3390,9 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
+@@ -3526,6 +3530,9 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
  	auto historiesToCheck = base::flat_set<not_null<History*>>();
  	for (const auto &messageId : data) {
  		if (const auto item = nonChannelMessage(messageId.v)) {
@@ -32546,18 +32557,18 @@ index d93703b..5039f2a 100644
  			toDestroy.push_back(item);
  			historiesToCheck.emplace(history);
 diff --git a/Telegram/SourceFiles/data/data_stories.cpp b/Telegram/SourceFiles/data/data_stories.cpp
-index a1d5d89..1cefe81 100644
+index bb5faef..fb2fbbd 100644
 --- a/Telegram/SourceFiles/data/data_stories.cpp
 +++ b/Telegram/SourceFiles/data/data_stories.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
  #include "history/history.h"
  #include "history/history_item.h"
- #include "lang/lang_keys.h"
 +#include "lumen/lumen_settings.h"
  #include "main/main_app_config.h"
  #include "main/main_session.h"
- #include "ui/layers/show.h"
-@@ -1394,6 +1395,9 @@ void Stories::toggleHidden(
+ #include "storage/storage_account.h"
+@@ -1468,6 +1469,9 @@ void Stories::moveSource(PeerId peerId, bool hidden) {
  void Stories::sendMarkAsReadRequest(
  		not_null<PeerData*> peer,
  		StoryId tillId) {
@@ -32567,7 +32578,7 @@ index a1d5d89..1cefe81 100644
  	const auto peerId = peer->id;
  	_markReadRequests.emplace(peerId);
  	const auto finish = [=] {
-@@ -1440,6 +1444,9 @@ void Stories::sendMarkAsReadRequests() {
+@@ -1511,6 +1515,9 @@ void Stories::sendMarkAsReadRequests() {
  void Stories::sendIncrementViewsRequests() {
  	if (_incrementViewsPending.empty()) {
  		return;
@@ -32578,7 +32589,7 @@ index a1d5d89..1cefe81 100644
  	struct Prepared {
  		PeerId peer = 0;
 diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data/data_user.cpp
-index 4f1f626..c52c565 100644
+index 1a4fde8..43b1041 100644
 --- a/Telegram/SourceFiles/data/data_user.cpp
 +++ b/Telegram/SourceFiles/data/data_user.cpp
 @@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -32589,8 +32600,8 @@ index 4f1f626..c52c565 100644
 +
  #include "api/api_credits.h"
  #include "api/api_global_privacy.h"
- #include "api/api_sensitive_content.h"
-@@ -687,8 +689,9 @@ bool UserData::readDatesPrivate() const {
+ #include "api/api_peer_photo.h"
+@@ -752,8 +754,9 @@ bool UserData::readDatesPrivate() const {
  }
  
  bool UserData::allowsForwarding() const {
@@ -32603,18 +32614,18 @@ index 4f1f626..c52c565 100644
  
  void UserData::setNoForwardsFlags(bool myEnabled, bool peerEnabled) {
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index c3b34e4..9280e89 100644
+index 86c65bb..152a5f8 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peers/community_pending_requests_box.h"
- #include "boxes/peers/edit_peer_requests_box.h"
- #include "boxes/choose_filter_box.h"
+@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/controls/undo_shortcut.h"
+ #include "ui/effects/ripple_animation.h"
+ #include "ui/widgets/fields/input_field.h"
 +#include "lumen/lumen_settings.h"
- #include "ui/text/text_utilities.h"
  #include "ui/widgets/buttons.h"
  #include "ui/widgets/chat_filters_tabs_strip.h"
-@@ -1727,9 +1728,16 @@ void Widget::setupStories() {
+ #include "ui/widgets/elastic_scroll.h"
+@@ -1653,9 +1654,16 @@ void Widget::setupStories() {
  		});
  	}
  
@@ -32635,7 +32646,7 @@ index c3b34e4..9280e89 100644
  	const auto currentSource = [=] {
  		using List = Data::StorySourcesList;
 diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-index dd2fd64..4091a1c 100644
+index 7327b8c..6b9c5e5 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32645,8 +32656,8 @@ index dd2fd64..4091a1c 100644
 +#include "lumen/lumen_chat_meta.h"
  
  #include "base/options.h"
- #include "base/unixtime.h"
-@@ -491,6 +492,9 @@ void PaintRow(
+ #include "core/ui_integration.h"
+@@ -503,6 +504,9 @@ void PaintRow(
  			: st::dialogsRippleBg;
  		row->paintRipple(p, 0, 0, context.width, &ripple->c);
  	}
@@ -32657,20 +32668,20 @@ index dd2fd64..4091a1c 100644
  	if (flags & Flag::SavedMessages) {
  		EmptyUserpic::PaintSavedMessages(
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 98fd890..c588790 100644
+index 4fe902b..b1399e0 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_views.h"
- #include "ui/accessible/ui_accessible_item.h"
- #include "lang/lang_keys.h"
+@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
+ 
 +#include "lumen/lumen_message_tools.h"
- #include "data/components/factchecks.h"
- #include "data/components/sponsored_messages.h"
- #include "data/data_saved_music.h"
-@@ -3445,6 +3446,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ #include "styles/style_chat.h"
+ #include "styles/style_menu_icons.h"
+ 
+@@ -3541,6 +3542,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			}
- 			addUnpinSelectedAction();
+ 			addPinSelectedActions();
  			if (selectedState.count > 0 && !hasCopyRestrictionForSelected()) {
 +				Lumen::AddMessagesScreenshotAction(
 +					_menu,
@@ -32680,7 +32691,7 @@ index 98fd890..c588790 100644
  				Menu::AddDownloadFilesAction(
  					_menu,
  					controller,
-@@ -3501,6 +3507,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3597,6 +3603,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  					_menu,
  					_controller->uiShow(),
  					item);
@@ -32688,9 +32699,9 @@ index 98fd890..c588790 100644
  			}
  			addSelectMessageAction(item);
  			if (isUponSelected != -2) {
-@@ -3748,6 +3755,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3861,6 +3868,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			}
- 			addUnpinSelectedAction();
+ 			addPinSelectedActions();
  			if (selectedState.count > 0 && !hasCopyRestrictionForSelected()) {
 +				Lumen::AddMessagesScreenshotAction(
 +					_menu,
@@ -32700,7 +32711,7 @@ index 98fd890..c588790 100644
  				Menu::AddDownloadFilesAction(
  					_menu,
  					controller,
-@@ -3807,6 +3819,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3920,6 +3932,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  					_menu,
  					_controller->uiShow(),
  					item);
@@ -32708,7 +32719,16 @@ index 98fd890..c588790 100644
  			}
  			addSelectMessageAction(partItemOrLeader);
  			if (isUponSelected != -2) {
-@@ -5854,6 +5867,25 @@ auto HistoryInner::viewByItem(const HistoryItem *item) const -> Element* {
+@@ -4334,7 +4347,7 @@ void HistoryInner::keyPressEvent(QKeyEvent *e) {
+ 				// was mutated since the last navigation, possibly by
+ 				// an unread bar appearing right at the cached index).
+ 				// Repair the cached index in-place without emitting a
+-				// focus change — the framework still thinks the
++				// focus change РІР‚вЂќ the framework still thinks the
+ 				// focused child is _accessibilityFocusedItem and we
+ 				// are only catching up our bookkeeping. If the item
+ 				// is not in the loaded slice anymore the index is
+@@ -5997,6 +6010,25 @@ auto HistoryInner::viewByItem(const HistoryItem *item) const -> Element* {
  }
  
  // -1 if should not be visible, -2 if bad history()
@@ -32735,22 +32755,22 @@ index 98fd890..c588790 100644
  	return item ? itemTop(viewByItem(item)) : -2;
  }
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.h b/Telegram/SourceFiles/history/history_inner_widget.h
-index 56f7c2f..382d19f 100644
+index 2594bd9..32f19e8 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.h
 +++ b/Telegram/SourceFiles/history/history_inner_widget.h
-@@ -263,6 +263,7 @@ public:
- 	[[nodiscard]] int itemTop(const HistoryItem *item) const;
+@@ -279,6 +279,7 @@ public:
  	[[nodiscard]] int itemTop(const Element *view) const;
  	[[nodiscard]] Element *viewByItem(const HistoryItem *item) const;
+ 	[[nodiscard]] QRect elementViewport(not_null<const Element*> view) const;
 +	[[nodiscard]] QRect lumenSelectedArea() const;
  	bool scrollToElementLocalY(
  		not_null<const Element*> view,
  		int localTop);
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index bfe8005..b1c8e5b 100644
+index e102bd3..698330f 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
+@@ -6,12 +6,14 @@ For license and copyright information please follow this link:
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "history/history_item.h"
@@ -32758,23 +32778,78 @@ index bfe8005..b1c8e5b 100644
  
  #include "api/api_premium.h"
  #include "api/api_sensitive_content.h"
-@@ -32,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/settings_credits_graphics.h" // ShowRefundInfoBox.
- #include "storage/file_upload.h"
- #include "storage/storage_shared_media.h"
+ #include "api/api_text_entities.h"
+ #include "api/api_transcribes.h"
+ #include "api/api_updates.h"
 +#include "lumen/lumen_message_history.h"
- #include "main/main_session.h"
- #include "main/main_app_config.h"
- #include "main/main_session_settings.h"
-@@ -2396,6 +2398,7 @@ void HistoryItem::clearMainView() {
- 
- void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+ #include "apiwrap.h"
+ #include "base/call_delayed.h"
+ #include "base/timer_rpl.h"
+@@ -607,7 +609,16 @@ HistoryItem::HistoryItem(
+ 			setRichPage(richPage);
+ 			setText(Iv::FlattenRichPageSummary(richPage));
+ 		} else {
+-			setText(UnsupportedMessageText());
++			auto caption = TextWithEntities{
++				qs(data.vmessage()),
++				Api::EntitiesFromMTP(
++					&history->session(),
++					data.ventities().value_or_empty())
++			};
++			_hasLegacyCaption = !caption.text.trimmed().isEmpty();
++			setText(_hasLegacyCaption
++				? std::move(caption)
++				: UnsupportedMessageText());
+ 		}
+ 	} else if (checked == MediaCheckResult::Empty) {
+ 		AddComponents(HistoryServiceData::Bit());
+@@ -2471,6 +2482,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+ 		return;
+ 	}
  	history()->session().ephemeralMessages().revertAnchored(this);
 +	Lumen::RememberEdit(this, edition);
  
  	int keyboardTop = -1;
  	//if (!pendingResize()) {// #TODO edit bot message
-@@ -3443,13 +3446,15 @@ bool HistoryItem::canStopPoll() const {
+@@ -2557,9 +2569,15 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+ 	} else {
+ 		clearRichPage();
+ 	}
++	const auto hasCaption = (mediaCheck == MediaCheckResult::Unsupported)
++		&& !edition.richPage
++		&& !edition.textWithEntities.text.trimmed().isEmpty();
++	if (!updatingSavedLocalEdit) {
++		_hasLegacyCaption = hasCaption;
++	}
+ 	auto updatedText = edition.richPage
+ 		? Iv::FlattenRichPageSummary(edition.richPage)
+-		: (mediaCheck == MediaCheckResult::Unsupported)
++		: (mediaCheck == MediaCheckResult::Unsupported && !hasCaption)
+ 		? UnsupportedMessageText()
+ 		: checkedMedia
+ 		? edition.textWithEntities
+@@ -3069,6 +3087,8 @@ void HistoryItem::updateSentContent(
+ 	if (mediaCheck == MediaCheckResult::Unsupported) {
+ 		_flags &= ~MessageFlag::HasPostAuthor;
+ 		_flags |= MessageFlag::Legacy;
++		_hasLegacyCaption = false;
++		_media = nullptr;
+ 		if (richPage) {
+ 			setRichPage(richPage);
+ 			if (preservedFullPage) {
+@@ -3077,7 +3097,10 @@ void HistoryItem::updateSentContent(
+ 			setText(Iv::FlattenRichPageSummary(richPage));
+ 		} else {
+ 			clearRichPage();
+-			setText(UnsupportedMessageText());
++			_hasLegacyCaption = !textWithEntities.text.trimmed().isEmpty();
++			setText(_hasLegacyCaption
++				? textWithEntities
++				: UnsupportedMessageText());
+ 		}
+ 	} else {
+ 		if (_flags & MessageFlag::Legacy) {
+@@ -3572,13 +3595,15 @@ bool HistoryItem::canStopPoll() const {
  }
  
  bool HistoryItem::forbidsForward() const {
@@ -32792,7 +32867,7 @@ index bfe8005..b1c8e5b 100644
  		return true;
  	} else if (const auto invoice = _media ? _media->invoice() : nullptr) {
  		return HasExtendedMedia(*invoice);
-@@ -3458,9 +3463,12 @@ bool HistoryItem::forbidsSaving() const {
+@@ -3587,9 +3612,12 @@ bool HistoryItem::forbidsSaving() const {
  }
  
  bool HistoryItem::allowsMediaDownloadControls() const {
@@ -32806,7 +32881,7 @@ index bfe8005..b1c8e5b 100644
  }
  
  bool HistoryItem::canDelete() const {
-@@ -4937,6 +4945,9 @@ const HiddenSenderInfo *HistoryItem::savedFromHiddenSenderInfo() const {
+@@ -5113,6 +5141,9 @@ const HiddenSenderInfo *HistoryItem::savedFromHiddenSenderInfo() const {
  
  TextWithEntities HistoryItem::notificationText(
  		NotificationTextOptions options) const {
@@ -32814,9 +32889,9 @@ index bfe8005..b1c8e5b 100644
 +		return { tr::lng_lumen_threat_hidden(tr::now) };
 +	}
  	auto result = [&] {
- 		if (_media && !isService()) {
- 			return _media->notificationText();
-@@ -4968,6 +4979,9 @@ TextWithEntities HistoryItem::notificationText(
+ 		const auto unavailable = computeUnavailableReason();
+ 		if (!unavailable.isEmpty()) {
+@@ -5148,6 +5179,9 @@ TextWithEntities HistoryItem::notificationText(
  }
  
  ItemPreview HistoryItem::toPreview(ToPreviewOptions options) const {
@@ -32826,11 +32901,33 @@ index bfe8005..b1c8e5b 100644
  	if (isService()) {
  		const_cast<HistoryItem*>(this)->resolveDependent();
  
+diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/history/history_item.h
+index f535884..e372019 100644
+--- a/Telegram/SourceFiles/history/history_item.h
++++ b/Telegram/SourceFiles/history/history_item.h
+@@ -362,6 +362,9 @@ public:
+ 	[[nodiscard]] bool isLegacyMessage() const {
+ 		return _flags & MessageFlag::Legacy;
+ 	}
++	[[nodiscard]] bool hasLegacyCaption() const {
++		return isLegacyMessage() && _hasLegacyCaption;
++	}
+ 	[[nodiscard]] bool canBeSelected() const;
+ 	[[nodiscard]] bool isFakeAboutView() const {
+ 		return _flags & MessageFlag::FakeAboutView;
+@@ -846,6 +849,7 @@ private:
+ 	BusinessShortcutId _shortcutId = 0;
+ 	// Service-styled regular messages still accept ordinary content updates.
+ 	bool _isServiceMessage = false;
++	bool _hasLegacyCaption = false;
+ 
+ 	MessageGroupId _groupId = MessageGroupId();
+ 	EffectId _effectId = 0;
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index fad1236..f1f7b72 100644
+index 22d0c4e..ced3925 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
-@@ -758,11 +758,23 @@ QString ReplyMarkupClickHandler::dragText() const {
+@@ -814,11 +814,23 @@ QString ReplyMarkupClickHandler::dragText() const {
  
  // Copy to clipboard support.
  QString ReplyMarkupClickHandler::copyToClipboardText() const {
@@ -32854,7 +32951,7 @@ index fad1236..f1f7b72 100644
  	const auto button = getUrlButton();
  	return button ? tr::lng_context_copy_link(tr::now) : QString();
  }
-@@ -805,6 +817,12 @@ QString ReplyMarkupClickHandler::buttonText() const {
+@@ -861,6 +873,12 @@ QString ReplyMarkupClickHandler::buttonText() const {
  
  QString ReplyMarkupClickHandler::tooltip() const {
  	if (const auto button = getButton()) {
@@ -32868,7 +32965,7 @@ index fad1236..f1f7b72 100644
  			return tr::lng_bot_copy_text_tooltip(
  				tr::now,
 diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
-index 80377d7..9fdd228 100644
+index eba1c13..2edfef1 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32878,8 +32975,8 @@ index 80377d7..9fdd228 100644
 +#include "lumen/lumen_settings.h"
  
  #include "api/api_reactions_notify_settings.h"
- #include "api/api_text_entities.h"
-@@ -1216,7 +1217,11 @@ not_null<HistoryItem*> GenerateJoinedMessage(
+ #include "api/api_sending.h"
+@@ -1458,7 +1459,11 @@ not_null<HistoryItem*> GenerateJoinedMessage(
  		bool viaRequest) {
  	return history->makeMessage({
  		.id = history->owner().nextLocalMessageId(),
@@ -32893,7 +32990,7 @@ index 80377d7..9fdd228 100644
  	}, GenerateJoinedText(history, inviter, viaRequest));
  }
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 033076f..9e7d50f 100644
+index 931c9da..f216b63 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32902,12 +32999,12 @@ index 033076f..9e7d50f 100644
  #include "history/history_widget.h"
 +#include "lumen/lumen_glass.h"
  
- #include "api/api_compose_with_ai.h"
- #include "api/api_editing.h"
-@@ -11279,7 +11280,18 @@ void HistoryWidget::drawField(Painter &p, const QRect &rect) {
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+@@ -12083,7 +12084,18 @@ void HistoryWidget::drawField(QPainter &p, const QRect &rect) {
  	}
- 	p.setInactive(
- 		controller()->isGifPausedAtLeastFor(Window::GifPauseReason::Any));
+ 	const auto paused = controller()->isGifPausedAtLeastFor(
+ 		Window::GifPauseReason::Any);
 -	p.fillRect(myrtlrect(0, backy, width(), backh), st::historyReplyBg);
 +	const auto back = myrtlrect(0, backy, width(), backh);
 +	if (Lumen::LiquidGlass()) {
@@ -32922,10 +33019,10 @@ index 033076f..9e7d50f 100644
 +		p.fillRect(back, st::historyReplyBg);
 +	}
  
- 	const auto media = (!_previewDrawPreview && drawMsgText)
- 		? drawMsgText->media()
+ 	const auto media = (!_previewDrawPreview
+ 			&& drawMsgText
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index a61e899..e605653 100644
+index b39957e..97f0434 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -32934,9 +33031,9 @@ index a61e899..e605653 100644
  #include "history/view/controls/history_view_compose_controls.h"
 +#include "lumen/lumen_new_features.h"
  
- #include "history/view/controls/history_view_bot_menu_button.h"
- 
-@@ -3210,7 +3211,13 @@ void ComposeControls::initKeyHandler() {
+ #include "api/api_chat_participants.h"
+ #include "api/api_compose_with_ai.h"
+@@ -3482,7 +3483,13 @@ void ComposeControls::initKeyHandler() {
  }
  
  void ComposeControls::initField() {
@@ -32952,51 +33049,47 @@ index a61e899..e605653 100644
  	_field->submits(
  	) | rpl::on_next([=](Qt::KeyboardModifiers modifiers) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-index 9971a38..79b3b8d 100644
+index 785141d..b843eba 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_bottom_info.h"
- 
+@@ -23,6 +23,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_helpers.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
 +#include "lumen/lumen_message_history.h"
 +#include "lumen/lumen_settings.h"
- #include "ui/chat/message_bubble.h"
  #include "ui/chat/chat_style.h"
+ #include "ui/chat/message_bubble.h"
  #include "ui/effects/reaction_fly_animation.h"
-@@ -487,7 +489,10 @@ void BottomInfo::layoutDateText() {
- 	const auto editedPrimary = !updated
- 		&& (_data.flags & Data::Flag::EditedPrimary)
- 		&& !(_data.flags & Data::Flag::ForwardedDate);
--	const auto edited = editedPrimary
+@@ -630,9 +632,12 @@ void BottomInfo::fitDateText() {
+ }
+ 
+ QString BottomInfo::dateText(bool compact) const {
 +	const auto deleted = (_data.flags & Data::Flag::LumenDeleted)
 +		? (tr::lng_lumen_deleted_mark(tr::now) + ' ')
 +		: QString();
-+	const auto edited = deleted + (editedPrimary
- 		? QString()
- 		: updated
+ 	const auto editedPrimary = _data.showsEditedDate();
+ 	if (editedPrimary && !compact) {
+-		return FormatEditedDate(_data.date, _data.editedDate);
++		return deleted + FormatEditedDate(_data.date, _data.editedDate);
+ 	}
+ 	const auto mark = (_data.flags & Data::Flag::Updated)
  		? (tr::lng_ephemeral_updated(tr::now) + ' ')
-@@ -497,7 +502,7 @@ void BottomInfo::layoutDateText() {
- 		? (tr::lng_approximate(tr::now) + ' ')
- 		: _data.scheduleRepeatPeriod
+@@ -644,9 +649,9 @@ QString BottomInfo::dateText(bool compact) const {
  		? (SchedulePeriodText(_data.scheduleRepeatPeriod) + ' ')
--		: QString();
-+		: QString());
- 	const auto author = _data.author;
- 	const auto prefix = !author.isEmpty() ? u", "_q : QString();
- 	const auto date = editedPrimary
-@@ -505,7 +510,7 @@ void BottomInfo::layoutDateText() {
- 		: edited + ((_data.flags
- 			& (Data::Flag::ForwardedDate | Data::Flag::FullDate))
- 		? Ui::FormatDateTimeSavedFrom(_data.date)
--		: QLocale().toString(_data.date.time(), QLocale::ShortFormat));
-+		: Lumen::FormatMessageTime(_data.date.time()));
- 	const auto afterAuthor = prefix + date;
- 	const auto afterAuthorWidth = st::msgDateFont->width(afterAuthor);
- 	const auto authorWidth = st::msgDateFont->width(author);
-@@ -701,6 +706,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
- 	if (IsAnchoredEphemeral(item)) {
- 		result.flags |= Flag::Updated;
+ 		: QString();
+ 	const auto &shown = editedPrimary ? _data.editedDate : _data.date;
+-	return mark + ((_data.showsLongDate() && !compact)
++	return deleted + mark + ((_data.showsLongDate() && !compact)
+ 		? Ui::FormatDateTimeSavedFrom(shown)
+-		: QLocale().toString(shown.time(), QLocale::ShortFormat));
++		: Lumen::FormatMessageTime(shown.time()));
+ }
+ 
+ void BottomInfo::layoutDateText() {
+@@ -839,6 +844,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
+ 			}
+ 		}
  	}
 +	if (Lumen::IsDeleted(item)) {
 +		result.flags |= Flag::LumenDeleted;
@@ -33005,30 +33098,39 @@ index 9971a38..79b3b8d 100644
  		if (views->views.count >= 0) {
  			result.views = views->views.count;
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.h b/Telegram/SourceFiles/history/view/history_view_bottom_info.h
-index f38195f..dd89e64 100644
+index 1e8efbc..408ed80 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.h
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.h
-@@ -48,6 +48,7 @@ public:
- 			Ephemeral      = 0x1000,
+@@ -35,7 +35,7 @@ struct TextState;
+ class BottomInfo final : public Object {
+ public:
+ 	struct Data {
+-		enum class Flag : uint16 {
++		enum class Flag : uint32 {
+ 			Edited         = 0x001,
+ 			OutLayout      = 0x002,
+ 			Sending        = 0x004,
+@@ -52,6 +52,7 @@ public:
  			Updated        = 0x2000,
  			FullDate       = 0x4000,
-+			LumenDeleted   = 0x8000,
+ 			NameLine       = 0x8000,
++			LumenDeleted   = 0x10000,
  			//Unread, // We don't want to pass and update it in Date for now.
  		};
  		friend inline constexpr bool is_flag_type(Flag) { return true; };
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 3e25a13..8cb198e 100644
+index 994cb76..4b886a1 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -105,6 +105,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu_contact.h"
  #include "window/window_session_controller.h"
- #include "info/statistics/info_statistics_widget.h"
- #include "lang/lang_keys.h"
+ 
 +#include "lumen/lumen_message_tools.h"
- #include "core/application.h"
- #include "main/main_app_config.h"
- #include "main/main_session.h"
-@@ -445,6 +446,9 @@ void AddDocumentActions(
+ #include "styles/style_chat.h"
+ #include "styles/style_chat_helpers.h"
+ #include "styles/style_layers.h"
+@@ -432,6 +433,9 @@ void AddDocumentActions(
  	const auto contextId = item ? item->fullId() : FullMsgId();
  	const auto session = &document->session();
  	if (item && document->isGifv()) {
@@ -33038,7 +33140,7 @@ index 3e25a13..8cb198e 100644
  		const auto notAutoplayedGif = !Data::AutoDownload::ShouldAutoPlay(
  			document->session().settings().autoDownload(),
  			item->history()->peer,
-@@ -1416,6 +1420,10 @@ void AddMessageActions(
+@@ -1414,6 +1418,10 @@ void AddMessageActions(
  			menu,
  			list->controller()->uiShow(),
  			request.item);
@@ -33050,7 +33152,7 @@ index 3e25a13..8cb198e 100644
  	AddSelectionAction(menu, request, list);
  	if (request.item && request.selectedItems.empty()) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 057de48..fd3271c 100644
+index e2a8dc6..ce2ab8c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
 @@ -6,6 +6,8 @@ For license and copyright information please follow this link:
@@ -33060,21 +33162,32 @@ index 057de48..fd3271c 100644
 +#include "lumen/lumen_message_tools.h"
 +#include "lumen/lumen_new_features.h"
  
- #include "apiwrap.h"
+ #include "api/api_read_metrics.h"
  #include "api/api_transcribes.h"
-@@ -1635,7 +1637,10 @@ bool Element::isHiddenByGroup() const {
+@@ -1710,7 +1712,10 @@ bool Element::isHiddenByGroup() const {
  }
  
  bool Element::isHidden() const {
--	return isHiddenByGroup();
+-	return isHiddenByGroup() || PendingRemoval(data());
 +	const auto user = data()->from()->asUser();
-+	return isHiddenByGroup()
++	return isHiddenByGroup() || PendingRemoval(data())
 +		|| (Lumen::FeatureEnabled("shouldHideBlockedMessages")
 +			&& user && (user->flags() & UserDataFlag::Blocked));
  }
  
  void Element::overrideMedia(std::unique_ptr<Media> media) {
-@@ -2285,7 +2290,11 @@ void Element::setTextWithLinks(
+@@ -1897,7 +1902,9 @@ void Element::refreshMedia(Element *replacing) {
+ 		} else {
+ 			_media = nullptr;
+ 		}
+-	} else if (item->isLegacyMessage() && !item->richPage()) {
++	} else if (item->isLegacyMessage()
++			&& !item->hasLegacyCaption()
++			&& !item->richPage()) {
+ 		_media = std::make_unique<UnsupportedNotice>(this);
+ 	} else {
+ 		_media = nullptr;
+@@ -2393,7 +2400,11 @@ void Element::setTextWithLinks(
  	});
  	if (_flags & Flag::ServiceMessage) {
  		const auto &options = Ui::ItemTextServiceOptions();
@@ -33088,10 +33201,10 @@ index 057de48..fd3271c 100644
  		for (const auto &link : links) {
  			// Link indices start with 1.
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index b7ca632..936529c 100644
+index f4cea04..07489e3 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -2126,6 +2126,14 @@ bool ListWidget::hasCopyMediaRestriction(not_null<HistoryItem*> item) const {
+@@ -2493,6 +2493,14 @@ bool ListWidget::hasCopyMediaRestriction(not_null<HistoryItem*> item) const {
  		!= CopyRestrictionType::None;
  }
  
@@ -33104,13 +33217,13 @@ index b7ca632..936529c 100644
 +}
 +
  bool ListWidget::showCopyRestriction(HistoryItem *item) {
- 	const auto type = _delegate->listCopyRestrictionType(item);
- 	if (type == CopyRestrictionType::None) {
+ 	return Tgw::ShowCopyRestriction(
+ 		_delegate->listCopyRestrictionType(item),
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.h b/Telegram/SourceFiles/history/view/history_view_list_widget.h
-index 3f9000d..8cea877 100644
+index 759e9d8..134234c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.h
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.h
-@@ -420,6 +420,7 @@ public:
+@@ -502,6 +502,7 @@ public:
  	[[nodiscard]] bool hasCopyRestriction(HistoryItem *item = nullptr) const;
  	[[nodiscard]] bool hasCopyMediaRestriction(
  		not_null<HistoryItem*> item) const;
@@ -33119,7 +33232,7 @@ index 3f9000d..8cea877 100644
  	[[nodiscard]] bool showCopyMediaRestriction(not_null<HistoryItem*> item);
  	[[nodiscard]] bool hasCopyRestrictionForSelected() const;
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 2b72afa..fb90219 100644
+index 9510756..6577eaa 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -33130,18 +33243,18 @@ index 2b72afa..fb90219 100644
  
  #include "api/api_suggest_post.h"
  #include "api/api_transcribes.h"
-@@ -38,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/premium_preview_box.h"
- #include "boxes/share_box.h"
- #include "boxes/peers/tag_info_box.h"
+@@ -41,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "iv/iv_instance.h"
+ #include "iv/iv_rich_page.h"
+ #include "ui/chat/chat_style_radius.h"
 +#include "lumen/lumen_settings.h"
  #include "ui/chat/torn_edge.h"
  #include "ui/effects/reaction_fly_animation.h"
  #include "ui/effects/ripple_animation.h"
-@@ -1787,6 +1789,13 @@ int Message::marginBottom() const {
+@@ -1800,6 +1802,13 @@ int Message::marginBottom() const {
  }
  
- void Message::draw(Painter &p, const PaintContext &context) const {
+ void Message::draw(QPainter &p, PaintContext context) const {
 +	if (Lumen::IsThreatHidden(data())) {
 +		p.setFont(st::normalFont);
 +		p.setPen(st::windowFg);
@@ -33152,8 +33265,8 @@ index 2b72afa..fb90219 100644
  	auto g = countGeometry();
  	if (g.width() < 1) {
  		return;
-@@ -3900,6 +3909,17 @@ TextState Message::textState(
- 	_fromLinkRipplePointSet = 0;
+@@ -4099,6 +4108,17 @@ TextState Message::textState(
+ 	}
  
  	const auto item = data();
 +	if (Lumen::IsThreatHidden(item)) {
@@ -33170,18 +33283,18 @@ index 2b72afa..fb90219 100644
  	const auto media = this->media();
  
  	auto result = TextState(item);
-@@ -5502,7 +5522,9 @@ void Message::validateFromNameText(PeerData *from) const {
+@@ -5650,7 +5670,9 @@ void Message::validateFromNameText(PeerData *from) const {
  		_fromNameVersion = version;
  		_fromName.setText(
  			st::msgNameStyle,
 -			from->name(),
 +			(from->isChannel() && from != history()->peer)
-+				? (u"📢 "_q + from->name())
++				? (u"рџ“ў "_q + from->name())
 +				: from->name(),
  			Ui::NameTextOptions());
  	}
  	if (from->isPremium()
-@@ -5995,7 +6017,9 @@ std::optional<QSize> Message::rightActionSize() const {
+@@ -6184,7 +6206,9 @@ std::optional<QSize> Message::rightActionSize() const {
  bool Message::displayFastShare() const {
  	const auto item = data();
  	const auto peer = item->history()->peer;
@@ -33192,7 +33305,7 @@ index 2b72afa..fb90219 100644
  		return false;
  	} else if (peer->isChannel()) {
  		return !peer->isMegagroup();
-@@ -6598,7 +6622,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+@@ -6807,7 +6831,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
  		|| (rich && richMediaAtBottom())
  		|| (keyboard != nullptr)
  		|| item->isFakeAboutView()
@@ -33202,7 +33315,7 @@ index 2b72afa..fb90219 100644
  	const auto right = hasRightLayout();
  	using Corner = Ui::BubbleCornerRounding;
  	return Ui::BubbleRounding{
-@@ -6632,6 +6657,10 @@ Ui::BubbleRounding Message::countBubbleRounding() const {
+@@ -6841,6 +6866,10 @@ Ui::BubbleRounding Message::countBubbleRounding() const {
  }
  
  int Message::resizeContentGetHeight(int newWidth) {
@@ -33213,20 +33326,20 @@ index 2b72afa..fb90219 100644
  	if (isHidden()) {
  		return marginTop() + marginBottom();
  	} else if (newWidth < st::msgMinWidth) {
-@@ -6677,7 +6706,10 @@ int Message::resizeContentGetHeight(int newWidth) {
- 		}
- 	}
- 	accumulate_min(contentWidth, maxWidth());
--	_bubbleWidthLimit = (UnlimitedMessageWidth.value() && !mediaDisplayed)
-+	const auto lumenWidth = Lumen::FeatureText("messageWidth").toInt();
-+	_bubbleWidthLimit = (Lumen::WideMessages() && !mediaDisplayed)
-+		? style::ConvertScale(std::clamp(lumenWidth ? lumenWidth : 768, 320, 1600))
-+		: (UnlimitedMessageWidth.value() && !mediaDisplayed)
- 		? 0x3FFFFFF
- 		: std::max({
- 			st::msgMaxWidth,
+@@ -6893,7 +6922,10 @@ int Message::resizeContentGetHeight(int newWidth) {
+ 		resizeBubblelessMedia(contentWidth);
+ 	} else {
+ 		accumulate_min(contentWidth, maxWidth());
+-		_bubbleWidthLimit = (UnlimitedMessageWidth.value() && !mediaDisplayed)
++		const auto lumenWidth = Lumen::FeatureText("messageWidth").toInt();
++		_bubbleWidthLimit = (Lumen::WideMessages() && !mediaDisplayed)
++			? style::ConvertScale(std::clamp(lumenWidth ? lumenWidth : 768, 320, 1600))
++			: (UnlimitedMessageWidth.value() && !mediaDisplayed)
+ 			? 0x3FFFFFF
+ 			: std::max({
+ 				st::msgMaxWidth,
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index 2b3a9ca..ab2b3e5 100644
+index 5d03ba4..166452b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -33237,7 +33350,7 @@ index 2b3a9ca..ab2b3e5 100644
  
  #include "core/click_handler_types.h"
  #include "core/ui_integration.h"
-@@ -832,14 +833,18 @@ void Reply::paint(
+@@ -954,14 +955,18 @@ void Reply::paint(
  	y += st::historyReplyTop;
  	const auto rect = QRect(x, y, w, _height);
  	const auto selected = context.selected();
@@ -33263,7 +33376,7 @@ index 2b3a9ca..ab2b3e5 100644
  	const auto useColorCollectible = colorCollectible && !context.outbg;
  	const auto useColorIndex = colorIndexPlusOne && !context.outbg;
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index ecccfe3..67d7ab5 100644
+index bde259e..6128c9f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -33272,9 +33385,9 @@ index ecccfe3..67d7ab5 100644
  #include "history/view/history_view_top_bar_widget.h"
 +#include "lumen/lumen_glass.h"
  
- #include "history/history.h"
- #include "history/view/history_view_send_action.h"
-@@ -534,7 +535,18 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
+ #include "api/api_chat_participants.h"
+ #include "apiwrap.h"
+@@ -553,7 +554,18 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
  		: -st::topBarHeight;
  	const auto slidingTop = std::max(selectedButtonsTop, searchFieldTop);
  
@@ -33295,63 +33408,59 @@ index ecccfe3..67d7ab5 100644
  		p.translate(0, slidingTop + st::topBarHeight);
  		paintTopBar(p);
 diff --git a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
-index d414422..a7fe80e 100644
+index 368a594..a76597e 100644
 --- a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_transcribe_button.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_transcribes.h"
+ #include "apiwrap.h"
 +#include "lumen/lumen_transcribe.h"
-+
  #include "base/unixtime.h"
  #include "boxes/premium_preview_box.h"
  #include "core/click_handler_types.h" // ClickHandlerContext
-@@ -378,7 +380,8 @@ ClickHandlerPtr TranscribeButton::link() {
- 		if (!item) {
- 			return;
- 		}
--		if (session->premium()) {
-+		if (session->premium()
-+			|| (!summarize && Lumen::UseLocalTranscribe(session))) {
- 			auto &transcribes = session->api().transcribes();
+@@ -392,7 +393,7 @@ ClickHandlerPtr TranscribeButton::link() {
+ 		if (!summarize && item->Has<HistoryMessageTranscription>()) {
+ 			return transcribes.toggle(item);
+ 		} else if (session->premium()
+-			|| (!summarize && transcribes.onDevice(item))) {
++			|| (!summarize && (transcribes.onDevice(item) || Lumen::UseLocalTranscribe(session)))) {
  			return summarize
  				? transcribes.toggleSummary(item)
+ 				: transcribes.toggle(item);
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-index 8007427..60d515a 100644
+index cc5d6df..3a4a373 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/media/history_view_document.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_transcribes.h"
+ #include "apiwrap.h"
 +#include "lumen/lumen_transcribe.h"
-+
  #include "base/random.h"
- #include "lang/lang_keys.h"
- #include "lottie/lottie_icon.h"
-@@ -507,6 +509,7 @@ QSize Document::countOptimalSize() {
+ #include "core/click_handler_types.h" // kDocumentFilenameTooltipProperty.
+ #include "data/data_document.h"
+@@ -716,6 +717,7 @@ QSize Document::countOptimalSize() {
  				&& !transcribes->freeFor(_realParent)
  				&& !transcribes->trialsSupport())
- 			|| (!session->premium()
+ 			|| (restricted
 +				&& !Lumen::UseLocalTranscribe(session)
  				&& _data->duration() > transcribes->trialsMaxLengthMs())) {
  			voice->transcribe = nullptr;
  			voice->transcribeText = {};
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 0e25d53..f38348c 100644
+index fb8369f..54d6c8d 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "history/view/media/history_view_gif.h"
  
 +#include "lumen/lumen_transcribe.h"
-+
- #include "apiwrap.h"
  #include "api/api_transcribes.h"
- #include "lang/lang_keys.h"
-@@ -742,7 +744,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+ #include "apiwrap.h"
+ #include "core/application.h" // Application::showDocument.
+@@ -778,7 +779,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
  		if (!_seekLastFrame.isNull()) {
  			_seekLastFrame = QImage();
  		}
@@ -33359,8 +33468,8 @@ index 0e25d53..f38348c 100644
 +		auto paused = context.paused || !shouldBePlaying || _lumenPaused;
  		auto request = ::Media::Streaming::FrameRequest{
  			.outer = (ScaledInstantViewMediaSize(
- 				QSize(usew, painth),
-@@ -2596,6 +2598,9 @@ void Gif::startStreamedPlayer() const {
+ 				frameSize,
+@@ -2851,6 +2852,9 @@ void Gif::startStreamedPlayer() const {
  }
  
  void Gif::checkStreamedIsStarted() const {
@@ -33370,7 +33479,7 @@ index 0e25d53..f38348c 100644
  	if (!_streamed || _streamed->instance.playerLocked()) {
  		return;
  	}
-@@ -2608,6 +2613,23 @@ void Gif::checkStreamedIsStarted() const {
+@@ -2863,6 +2867,23 @@ void Gif::checkStreamedIsStarted() const {
  	}
  }
  
@@ -33394,7 +33503,7 @@ index 0e25d53..f38348c 100644
  void Gif::setStreamed(std::unique_ptr<Streamed> value) {
  	const auto removed = (_streamed && !value);
  	const auto set = (!_streamed && value);
-@@ -2736,7 +2758,8 @@ void Gif::ensureTranscribeButton() const {
+@@ -2996,7 +3017,8 @@ void Gif::ensureTranscribeButton() const {
  		&& !_parent->data()->isAdminLogEntry()
  		&& (_parent->context() != Context::MediaEditor)
  		&& (_data->session().premium()
@@ -33405,10 +33514,10 @@ index 0e25d53..f38348c 100644
  			_transcribe = std::make_unique<TranscribeButton>(
  				_realParent,
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.h b/Telegram/SourceFiles/history/view/media/history_view_gif.h
-index 40a63cf..66d29e1 100644
+index f4420d5..20acd2a 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.h
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.h
-@@ -98,6 +98,7 @@ public:
+@@ -102,6 +102,7 @@ public:
  		StateRequest request) const override;
  
  	void stopAnimation() override;
@@ -33416,7 +33525,7 @@ index 40a63cf..66d29e1 100644
  	void checkAnimation() override;
  
  	void drawSpoilerTag(
-@@ -295,6 +296,7 @@ private:
+@@ -307,6 +308,7 @@ private:
  	mutable bool _seeking : 1 = false;
  	mutable bool _smallGroupPart : 1 = false;
  	bool _inlineOverCap : 1 = false;
@@ -33425,10 +33534,10 @@ index 40a63cf..66d29e1 100644
  	const bool _ttlCover : 1 = false;
  	const bool _hasVideoCover : 1 = false;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media.h b/Telegram/SourceFiles/history/view/media/history_view_media.h
-index a58d7e3..f15d7d5 100644
+index cfb9894..111e4e2 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media.h
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media.h
-@@ -212,6 +212,8 @@ public:
+@@ -218,6 +218,8 @@ public:
  	}
  	virtual void stopAnimation() {
  	}
@@ -33438,7 +33547,7 @@ index a58d7e3..f15d7d5 100644
  	}
  	virtual std::unique_ptr<StickerPlayer> stickerTakePlayer(
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp b/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
-index 4ef4cc7..d496690 100644
+index 0b9cdcd..a650afd 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
 @@ -6,6 +6,8 @@ For license and copyright information please follow this link:
@@ -33451,7 +33560,7 @@ index 4ef4cc7..d496690 100644
  #include "base/options.h"
  #include "boxes/sticker_set_box.h"
 @@ -239,6 +241,14 @@ void Sticker::draw(
- 		Painter &p,
+ 		QPainter &p,
  		const PaintContext &context,
  		const QRect &r) {
 +	const auto rounded = !customEmojiPart() && Lumen::FeatureEnabled("shouldRoundStickers");
@@ -33476,7 +33585,7 @@ index 4ef4cc7..d496690 100644
  
  void Sticker::paintSensitiveTag(
 diff --git a/Telegram/SourceFiles/info/info_content_widget.cpp b/Telegram/SourceFiles/info/info_content_widget.cpp
-index 3100d66..7279e02 100644
+index d4bea62..f239fc1 100644
 --- a/Telegram/SourceFiles/info/info_content_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_content_widget.cpp
 @@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -33487,7 +33596,7 @@ index 3100d66..7279e02 100644
 +
  #include "api/api_who_reacted.h"
  #include "boxes/peer_list_box.h"
- #include "data/data_chat.h"
+ #include "data/data_channel.h"
 @@ -157,8 +159,23 @@ bool ContentWidget::isStackBottom() const {
  	return _isStackBottom;
  }
@@ -33513,7 +33622,7 @@ index 3100d66..7279e02 100644
  		p.fillRect(e->rect(), _bg);
  	} else {
 diff --git a/Telegram/SourceFiles/info/info_content_widget.h b/Telegram/SourceFiles/info/info_content_widget.h
-index 57592a6..52c85a3 100644
+index 2d49a9e..a62f25b 100644
 --- a/Telegram/SourceFiles/info/info_content_widget.h
 +++ b/Telegram/SourceFiles/info/info_content_widget.h
 @@ -94,6 +94,9 @@ struct FlexibleScrollData;
@@ -33526,15 +33635,15 @@ index 57592a6..52c85a3 100644
  	ContentWidget(
  		QWidget *parent,
  		not_null<Controller*> controller);
-@@ -227,6 +230,7 @@ protected:
+@@ -230,6 +233,7 @@ protected:
  
  	void setPaintPadding(const style::margins &padding);
  
 +
  	void setViewport(rpl::producer<not_null<QEvent*>> &&events) const;
- 
- private:
-@@ -247,6 +251,7 @@ private:
+ 	void fillPeerTopBarMenu(
+ 		const Ui::Menu::MenuCallback &addAction,
+@@ -253,6 +257,7 @@ private:
  	const not_null<Controller*> _controller;
  
  	style::color _bg;
@@ -33543,7 +33652,7 @@ index 57592a6..52c85a3 100644
  	rpl::variable<int> _scrollBottomSkip = 0;
  	rpl::event_stream<int> _scrollTillBottomChanges;
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index cd5c930..4941351 100644
+index ea46ff3..ce765d1 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -33554,7 +33663,7 @@ index cd5c930..4941351 100644
  
  #include "api/api_blocked_peers.h"
  #include "api/api_chat_participants.h"
-@@ -72,6 +73,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -76,6 +77,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "inline_bots/bot_attach_web_view.h"
  #include "iv/iv_instance.h"
  #include "lang/lang_keys.h"
@@ -33564,7 +33673,7 @@ index cd5c930..4941351 100644
  #include "main/main_session.h"
  #include "menu/menu_mute.h"
  #include "settings/settings_common.h"
-@@ -1416,6 +1420,9 @@ Section DetailsFiller::makeInfo() {
+@@ -1427,6 +1431,9 @@ BlockPart DetailsFiller::makeInfo() {
  	const auto raw = wrap.data();
  	const auto result = raw->entity();
  	auto tracker = Ui::MultiSlideTracker();
@@ -33574,7 +33683,7 @@ index cd5c930..4941351 100644
  
  	// Fill context for a mention / hashtag / bot command link.
  	const auto infoClickFilter = [=,
-@@ -1880,6 +1887,38 @@ Section DetailsFiller::makeInfo() {
+@@ -1907,6 +1914,38 @@ BlockPart DetailsFiller::makeInfo() {
  			SetupAboutPeerIdDrag(about.text, _peer);
  		}
  	}
@@ -33614,19 +33723,19 @@ index cd5c930..4941351 100644
  	raw->finishAnimating();
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 4e6db8f..c6f32c5 100644
+index a099dd4..fb8f10f 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -11,6 +11,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_peer_photo.h"
+@@ -13,6 +13,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_statistics.h"
  #include "api/api_user_privacy.h"
  #include "apiwrap.h"
 +#include "info/info_content_widget.h"
 +#include "lumen/lumen_profile_ui.h"
  #include "base/call_delayed.h"
- #include "base/timer_rpl.h"
+ #include "base/event_filter.h"
  #include "base/timer.h"
-@@ -593,6 +595,20 @@ TopBar::TopBar(
+@@ -654,6 +656,20 @@ TopBar::TopBar(
  		}
  	}, lifetime());
  
@@ -33647,7 +33756,7 @@ index 4e6db8f..c6f32c5 100644
  	std::move(
  		descriptor.showFinished
  	) | rpl::take(1) | rpl::on_next([=] {
-@@ -1818,12 +1834,16 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
+@@ -2096,12 +2112,16 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
  }
  
  std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
@@ -33665,7 +33774,7 @@ index 4e6db8f..c6f32c5 100644
  }
  
  auto TopBar::effectiveCollectible() const
-@@ -2916,7 +2936,17 @@ void TopBar::paintEvent(QPaintEvent *e) {
+@@ -3139,7 +3159,17 @@ void TopBar::paintEvent(QPaintEvent *e) {
  			p.drawImage(x, y, _cachedGradient);
  		}
  	}
@@ -33685,10 +33794,10 @@ index 4e6db8f..c6f32c5 100644
  	}
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-index 7837dab..baf2324 100644
+index 23dc94f..ff856dc 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-@@ -321,6 +321,7 @@ private:
+@@ -348,6 +348,7 @@ private:
  	bool _hasGradientBg = false;
  	std::optional<QColor> _solidBg;
  	QImage _cachedGradient;
@@ -33714,10 +33823,10 @@ index 959f453..ca313ff 100644
  	width: 300px;
  	height: 42px;
 diff --git a/Telegram/SourceFiles/intro/intro_code_input.cpp b/Telegram/SourceFiles/intro/intro_code_input.cpp
-index 7e4a557..7f573f5 100644
+index a85d874..59d9092 100644
 --- a/Telegram/SourceFiles/intro/intro_code_input.cpp
 +++ b/Telegram/SourceFiles/intro/intro_code_input.cpp
-@@ -259,8 +259,6 @@ void CodeInput::focusOutEvent(QFocusEvent *e) {
+@@ -260,8 +260,6 @@ void CodeInput::focusOutEvent(QFocusEvent *e) {
  }
  
  void CodeInput::paintEvent(QPaintEvent *e) {
@@ -33727,18 +33836,18 @@ index 7e4a557..7f573f5 100644
  
  void CodeInput::keyPressEvent(QKeyEvent *e) {
 diff --git a/Telegram/SourceFiles/intro/intro_password_check.cpp b/Telegram/SourceFiles/intro/intro_password_check.cpp
-index d08bf88..6ffe150 100644
+index a855495..9a6e1cd 100644
 --- a/Telegram/SourceFiles/intro/intro_password_check.cpp
 +++ b/Telegram/SourceFiles/intro/intro_password_check.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "boxes/abstract_box.h"
  #include "boxes/passcode_box.h"
- #include "lang/lang_keys.h"
+ #include "core/core_cloud_password.h"
 +#include "lumen/lumen_intro_parts.h"
  #include "intro/intro_signup.h"
- #include "ui/text/text_utilities.h"
- #include "ui/widgets/buttons.h"
-@@ -32,9 +33,15 @@ PasswordCheckWidget::PasswordCheckWidget(
+ #include "intro/intro_widget.h"
+ #include "lang/lang_keys.h"
+@@ -33,9 +34,15 @@ PasswordCheckWidget::PasswordCheckWidget(
  	not_null<Data*> data)
  : Step(parent, account, data)
  , _passwordState(getData()->pwdState)
@@ -33757,18 +33866,18 @@ index d08bf88..6ffe150 100644
  , _toPassword(this, tr::lng_signin_try_password(tr::now)) {
  	Expects(_passwordState.hasPassword);
 diff --git a/Telegram/SourceFiles/intro/intro_phone.cpp b/Telegram/SourceFiles/intro/intro_phone.cpp
-index ee14ffa..69c31bd 100644
+index c5370f4..a47b971 100644
 --- a/Telegram/SourceFiles/intro/intro_phone.cpp
 +++ b/Telegram/SourceFiles/intro/intro_phone.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "intro/intro_phone.h"
- 
- #include "lang/lang_keys.h"
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/application.h"
+ #include "countries/countries_instance.h" // Countries::Groups
+ #include "data/data_user.h"
 +#include "lumen/lumen_intro_parts.h"
  #include "intro/intro_code.h"
  #include "intro/intro_email.h"
  #include "intro/intro_qr.h"
-@@ -55,11 +56,11 @@ PhoneWidget::PhoneWidget(
+@@ -54,11 +55,11 @@ PhoneWidget::PhoneWidget(
  , _country(
  	this,
  	getData()->controller->uiShow(),
@@ -33784,18 +33893,18 @@ index ee14ffa..69c31bd 100644
  , _checkRequestTimer([=] { checkRequest(); }) {
  	_code->setAccessibleName(tr::lng_country_code(tr::now));
 diff --git a/Telegram/SourceFiles/intro/intro_signup.cpp b/Telegram/SourceFiles/intro/intro_signup.cpp
-index 1ba7a38..e5af666 100644
+index fade94c..936f2ea 100644
 --- a/Telegram/SourceFiles/intro/intro_signup.cpp
 +++ b/Telegram/SourceFiles/intro/intro_signup.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/file_utilities.h"
- #include "ui/boxes/confirm_box.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "intro/intro_widget.h"
  #include "lang/lang_keys.h"
+ #include "ui/boxes/confirm_box.h"
 +#include "lumen/lumen_intro_parts.h"
  #include "ui/controls/userpic_button.h"
- #include "ui/widgets/buttons.h"
  #include "ui/widgets/fields/input_field.h"
-@@ -32,8 +33,14 @@ SignupWidget::SignupWidget(
+ 
+@@ -30,8 +31,14 @@ SignupWidget::SignupWidget(
  	data->controller,
  	Ui::UserpicButton::Role::ChoosePhoto,
  	st::defaultUserpicButton)
@@ -33813,18 +33922,18 @@ index 1ba7a38..e5af666 100644
  	_photo->showCustomOnChosen();
  
 diff --git a/Telegram/SourceFiles/intro/intro_start.cpp b/Telegram/SourceFiles/intro/intro_start.cpp
-index d1b835a..8a561b3 100644
+index a128daf..89790a2 100644
 --- a/Telegram/SourceFiles/intro/intro_start.cpp
 +++ b/Telegram/SourceFiles/intro/intro_start.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
  #include "intro/intro_start.h"
  
- #include "lang/lang_keys.h"
 +#include "lumen/lumen_branding.h"
  #include "intro/intro_qr.h"
- #include "intro/intro_phone.h"
- #include "ui/widgets/buttons.h"
-@@ -24,8 +25,8 @@ StartWidget::StartWidget(
+ #include "lang/lang_keys.h"
+ #include "main/main_account.h"
+@@ -21,8 +22,8 @@ StartWidget::StartWidget(
  	not_null<Data*> data)
  : Step(parent, account, data, true) {
  	setMouseTracking(true);
@@ -33836,27 +33945,19 @@ index d1b835a..8a561b3 100644
  }
  
 diff --git a/Telegram/SourceFiles/intro/intro_step.cpp b/Telegram/SourceFiles/intro/intro_step.cpp
-index 4edeb91..89af62c 100644
+index 0cdda6c..32a5703 100644
 --- a/Telegram/SourceFiles/intro/intro_step.cpp
 +++ b/Telegram/SourceFiles/intro/intro_step.cpp
-@@ -14,6 +14,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "lang/lang_instance.h"
+@@ -21,6 +21,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "lang/lang_cloud_manager.h"
+ #include "lang/lang_instance.h"
+ #include "lang/lang_keys.h"
 +#include "lumen/lumen_intro_animations.h"
 +#include "lumen/lumen_intro_parts.h"
  #include "main/main_account.h"
  #include "main/main_app_config.h"
  #include "main/main_domain.h"
-@@ -29,7 +31,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h"
- #include "ui/widgets/labels.h"
- #include "ui/wrap/fade_wrap.h"
--#include "ui/effects/slide_animation.h"
- #include "ui/ui_utility.h"
- #include "data/data_user.h"
- #include "data/data_auto_download.h"
-@@ -76,7 +77,10 @@ Step::Step(
+@@ -76,7 +78,10 @@ Step::Step(
  		this,
  		_hasCover
  			? st::introCoverDescription
@@ -33868,7 +33969,7 @@ index 4edeb91..89af62c 100644
  	hide();
  	style::PaletteChanged(
  	) | rpl::on_next([=] {
-@@ -308,11 +312,52 @@ void Step::showFinished() {
+@@ -315,11 +320,52 @@ void Step::showFinished() {
  	_slideAnimation.reset();
  	prepareCoverMask();
  	activate();
@@ -33922,7 +34023,7 @@ index 4edeb91..89af62c 100644
  		if (!_slideAnimation->animating()) {
  			showFinished();
  			return false;
-@@ -441,49 +486,7 @@ void Step::prepareCoverMask() {
+@@ -440,49 +486,7 @@ void Step::prepareCoverMask() {
  }
  
  void Step::paintCover(QPainter &p, int top) {
@@ -33973,7 +34074,7 @@ index 4edeb91..89af62c 100644
  }
  
  int Step::contentLeft() const {
-@@ -535,6 +538,7 @@ void Step::refreshError(const QString &text) {
+@@ -534,6 +538,7 @@ void Step::refreshError(const QString &text) {
  }
  
  void Step::prepareShowAnimated(Step *after) {
@@ -33981,7 +34082,7 @@ index 4edeb91..89af62c 100644
  	setInnerFocus();
  	if (hasCover() || after->hasCover()) {
  		_coverAnimation = prepareCoverAnimation(after);
-@@ -542,9 +546,9 @@ void Step::prepareShowAnimated(Step *after) {
+@@ -541,9 +546,9 @@ void Step::prepareShowAnimated(Step *after) {
  	} else {
  		auto leftSnapshot = after->prepareSlideAnimation();
  		auto rightSnapshot = prepareSlideAnimation();
@@ -33994,7 +34095,7 @@ index 4edeb91..89af62c 100644
  	}
  }
  
-@@ -586,11 +590,9 @@ void Step::showAnimated(Animate animate) {
+@@ -585,11 +590,9 @@ void Step::showAnimated(Animate animate) {
  	show();
  	hideChildren();
  	if (_slideAnimation) {
@@ -34009,7 +34110,7 @@ index 4edeb91..89af62c 100644
  		_a_show.start([this] { update(); }, 0., 1., st::introCoverDuration);
  	}
 diff --git a/Telegram/SourceFiles/intro/intro_step.h b/Telegram/SourceFiles/intro/intro_step.h
-index ae29218..2899469 100644
+index 786ad58..e718645 100644
 --- a/Telegram/SourceFiles/intro/intro_step.h
 +++ b/Telegram/SourceFiles/intro/intro_step.h
 @@ -22,13 +22,17 @@ class Account;
@@ -34031,7 +34132,7 @@ index ae29218..2899469 100644
  namespace Intro {
  namespace details {
  
-@@ -84,6 +88,8 @@ public:
+@@ -83,6 +87,8 @@ public:
  	void showFast();
  	[[nodiscard]] bool animating() const;
  	void setShowAnimationClipping(QRect clipping);
@@ -34040,7 +34141,7 @@ index ae29218..2899469 100644
  
  	[[nodiscard]] bool hasCover() const;
  	[[nodiscard]] virtual bool hasBack() const;
-@@ -200,6 +206,7 @@ private:
+@@ -196,6 +202,7 @@ private:
  	[[nodiscard]] QPixmap prepareContentSnapshot();
  	[[nodiscard]] QPixmap prepareSlideAnimation();
  	void showFinished();
@@ -34048,7 +34149,7 @@ index ae29218..2899469 100644
  
  	void prepareCoverMask();
  	void paintCover(QPainter &p, int top);
-@@ -227,7 +234,9 @@ private:
+@@ -223,7 +230,9 @@ private:
  
  	Ui::Animations::Simple _a_show;
  	CoverAnimation _coverAnimation;
@@ -34060,18 +34161,18 @@ index ae29218..2899469 100644
  
  };
 diff --git a/Telegram/SourceFiles/intro/intro_widget.cpp b/Telegram/SourceFiles/intro/intro_widget.cpp
-index f188e0c..2fa13fa 100644
+index 11274d6..55c923b 100644
 --- a/Telegram/SourceFiles/intro/intro_widget.cpp
 +++ b/Telegram/SourceFiles/intro/intro_widget.cpp
-@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "lang/lang_instance.h"
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "lang/lang_cloud_manager.h"
+ #include "lang/lang_instance.h"
+ #include "lang/lang_keys.h"
 +#include "lumen/lumen_intro_background.h"
- #include "storage/localstorage.h"
  #include "main/main_account.h"
  #include "main/main_domain.h"
-@@ -77,6 +78,7 @@ Widget::Widget(
+ #include "main/main_session.h"
+@@ -76,6 +77,7 @@ Widget::Widget(
  	Main::Account *accountBeforeIntro)
  : RpWidget(parent)
  , _account(account)
@@ -34079,7 +34180,7 @@ index f188e0c..2fa13fa 100644
  , _data(details::Data{
  	.controller = controller,
  	.accountBeforeIntro = base::make_weak(accountBeforeIntro),
-@@ -96,6 +98,7 @@ Widget::Widget(
+@@ -95,6 +97,7 @@ Widget::Widget(
  		this,
  		account,
  		rpl::single(true))) {
@@ -34087,7 +34188,7 @@ index f188e0c..2fa13fa 100644
  	_settings->entity()->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  	controller->setDefaultFloatPlayerDelegate(floatPlayerDelegate());
  
-@@ -360,12 +363,17 @@ void Widget::setupStep() {
+@@ -354,12 +357,17 @@ void Widget::setupStep() {
  			_next.create(
  				this,
  				object_ptr<Ui::RoundButton>(this, nullptr, *nextStyle));
@@ -34105,7 +34206,7 @@ index f188e0c..2fa13fa 100644
  	getStep()->nextButtonFocusRequests() | rpl::on_next([=] {
  		if (_next && !_next->isHidden()) {
  			_next->entity()->setFocus(Qt::OtherFocusReason);
-@@ -759,6 +767,16 @@ void Widget::setupNextButton() {
+@@ -753,6 +761,16 @@ void Widget::setupNextButton() {
  	}, _stepLifetime);
  }
  
@@ -34122,7 +34223,7 @@ index f188e0c..2fa13fa 100644
  void Widget::hideControls() {
  	getStep()->hide();
  	_next->hide(anim::type::instant);
-@@ -811,7 +829,10 @@ void Widget::paintEvent(QPaintEvent *e) {
+@@ -805,7 +823,10 @@ void Widget::paintEvent(QPaintEvent *e) {
  		_showAnimation->paintContents(p);
  		return;
  	}
@@ -34134,7 +34235,7 @@ index f188e0c..2fa13fa 100644
  }
  
  void Widget::resizeEvent(QResizeEvent *e) {
-@@ -855,7 +876,7 @@ void Widget::updateControlsGeometry() {
+@@ -849,7 +870,7 @@ void Widget::updateControlsGeometry() {
  	const auto realNextTop = anim::interpolate(
  		nextTop + st::introNextSlide,
  		nextTop,
@@ -34144,7 +34245,7 @@ index f188e0c..2fa13fa 100644
  	getStep()->setShowAnimationClipping(shownAmount > 0
  		? QRect(0, 0, width(), realNextTop)
 diff --git a/Telegram/SourceFiles/intro/intro_widget.h b/Telegram/SourceFiles/intro/intro_widget.h
-index 511f754..7b5f08f 100644
+index ea014c8..350e121 100644
 --- a/Telegram/SourceFiles/intro/intro_widget.h
 +++ b/Telegram/SourceFiles/intro/intro_widget.h
 @@ -33,6 +33,10 @@ class Controller;
@@ -34166,7 +34267,7 @@ index 511f754..7b5f08f 100644
  	void handleUpdates(const MTPUpdates &updates);
  	void handleUpdate(const MTPUpdate &update);
  	void backRequested();
-@@ -191,6 +196,7 @@ private:
+@@ -189,6 +194,7 @@ private:
  	mtpRequestId _nearestDcRequestId = 0;
  
  	std::unique_ptr<Window::SlideAnimation> _showAnimation;
@@ -34175,18 +34276,18 @@ index 511f754..7b5f08f 100644
  	std::vector<details::Step*> _stepHistory;
  	rpl::lifetime _stepLifetime;
 diff --git a/Telegram/SourceFiles/lang/lang_instance.cpp b/Telegram/SourceFiles/lang/lang_instance.cpp
-index d91107f..70c6e9e 100644
+index 7ed88df..e0aeed1 100644
 --- a/Telegram/SourceFiles/lang/lang_instance.cpp
 +++ b/Telegram/SourceFiles/lang/lang_instance.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/boxes/confirm_box.h"
+ #include "ui/text/text_utilities.h"
  #include "lang/lang_file_parser.h"
  #include "lang/lang_tag.h" // kTextCommandLangTag.
 +#include "lumen/lumen_lang_ru.h"
  #include "base/platform/base_platform_info.h"
  #include "base/qthelp_regex.h"
- 
-@@ -214,6 +215,23 @@ void ParseKeyValue(
+ #include "test/test_l10n_seams.h"
+@@ -215,6 +216,23 @@ void ParseKeyValue(
  	}
  }
  
@@ -34210,10 +34311,10 @@ index d91107f..70c6e9e 100644
  } // namespace
  
  QString CloudLangPackName() {
-@@ -805,7 +823,15 @@ QString GetNonDefaultValue(const QByteArray &key) {
- namespace details {
+@@ -809,7 +827,15 @@ namespace details {
  
  QString Current(ushort key) {
+ 	Test::NoteLangRead(key);
 -	return GetInstance().getValue(key);
 +	const auto &instance = GetInstance();
 +	if (Lumen::UsesRussianStrings(instance.id())
@@ -34228,18 +34329,18 @@ index d91107f..70c6e9e 100644
  
  rpl::producer<QString> Value(ushort key) {
 diff --git a/Telegram/SourceFiles/main/main_account.cpp b/Telegram/SourceFiles/main/main_account.cpp
-index 2721c7a..3c48ea6 100644
+index 9c3bc0a..68459e1 100644
 --- a/Telegram/SourceFiles/main/main_account.cpp
 +++ b/Telegram/SourceFiles/main/main_account.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_updates.h"
  #include "base/platform/base_platform_info.h"
  #include "core/application.h"
 +#include "lumen/lumen_connection.h"
- #include "storage/storage_account.h"
- #include "storage/storage_domain.h" // Storage::StartResult.
- #include "storage/serialize_common.h"
-@@ -474,6 +475,7 @@ void Account::startMtp(std::unique_ptr<MTP::Config> config) {
+ #include "data/data_changes.h"
+ #include "data/data_session.h"
+ #include "main/main_app_config.h"
+@@ -480,6 +481,7 @@ void Account::startMtp(std::unique_ptr<MTP::Config> config) {
  		if (dc == _mtp->mainDcId()) {
  			Core::App().settings().proxy().connectionTypeChangesNotify();
  			Core::App().checkProxyRotation(this, state);
@@ -34248,24 +34349,23 @@ index 2721c7a..3c48ea6 100644
  	});
  	_mtp->setSessionResetHandler([=](MTP::ShiftedDcId shiftedDcId) {
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 2b9d589..4a3772d 100644
+index 409891d..ce973ef 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -7,6 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "main/main_session.h"
  
 +#include "lumen/lumen_auto_reply.h"
 +#include "lumen/lumen_new_features.h"
 +#include "lumen/lumen_fullscreen_effect.h"
-+
- #include "apiwrap.h"
  #include "api/api_peer_colors.h"
  #include "api/api_updates.h"
-@@ -271,6 +275,9 @@ Session::Session(
- 	_api->requestNotifySettings(MTP_inputNotifyBroadcasts());
+ #include "api/api_user_privacy.h"
+@@ -281,6 +284,9 @@ Session::Session(
  
  	Core::App().downloadManager().trackSession(this);
+ 	Tgw::StartStorage(this);
 +	Lumen::SetupThreatProtection(this);
 +	Lumen::SetupAutoReply(this);
 +	Lumen::SetupFullscreenEffects(this);
@@ -34273,18 +34373,18 @@ index 2b9d589..4a3772d 100644
  	appConfig().value(
  	) | rpl::on_next([=] {
 diff --git a/Telegram/SourceFiles/media/system_media_controls_manager.cpp b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
-index c24b52b..ff9d4c6 100644
+index 1810c8e..b2a114d 100644
 --- a/Telegram/SourceFiles/media/system_media_controls_manager.cpp
 +++ b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "history/history_item.h"
- #include "history/history.h"
- #include "lang/lang_keys.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
 +#include "lumen/lumen_branding.h"
  #include "main/main_account.h"
  #include "main/main_session.h"
  #include "media/audio/media_audio.h"
-@@ -219,7 +220,7 @@ SystemMediaControlsManager::SystemMediaControlsManager()
+@@ -282,7 +283,7 @@ SystemMediaControlsManager::SystemMediaControlsManager()
  		= base::Platform::SystemMediaControls::PlaybackStatus;
  	using Command = base::Platform::SystemMediaControls::Command;
  
@@ -34294,10 +34394,10 @@ index c24b52b..ff9d4c6 100644
  	if (!inited) {
  		LOG(("SystemMediaControlsManager failed to init."));
 diff --git a/Telegram/SourceFiles/mtproto/mtproto_config.cpp b/Telegram/SourceFiles/mtproto/mtproto_config.cpp
-index e8fc605..5165917 100644
+index 658190a..570f9a7 100644
 --- a/Telegram/SourceFiles/mtproto/mtproto_config.cpp
 +++ b/Telegram/SourceFiles/mtproto/mtproto_config.cpp
-@@ -185,6 +185,7 @@ std::unique_ptr<Config> Config::FromSerialized(const QByteArray &serialized) {
+@@ -183,6 +183,7 @@ std::unique_ptr<Config> Config::FromSerialized(const QByteArray &serialized) {
  	read(raw->_fields.revokePrivateTimeLimit);
  	read(raw->_fields.revokePrivateInbox);
  	read(raw->_fields.stickersRecentLimit);
@@ -34305,7 +34405,7 @@ index e8fc605..5165917 100644
  	read(legacyStickersFavedLimit);
  	read(legacyPinnedDialogsCountMax);
  	read(legacyPinnedDialogsInFolderMax);
-@@ -253,7 +254,7 @@ void Config::apply(const MTPDconfig &data) {
+@@ -251,7 +252,7 @@ void Config::apply(const MTPDconfig &data) {
  	_fields.revokeTimeLimit = data.vrevoke_time_limit().v;
  	_fields.revokePrivateTimeLimit = data.vrevoke_pm_time_limit().v;
  	_fields.revokePrivateInbox = data.is_revoke_pm_inbox();
@@ -34314,7 +34414,7 @@ index e8fc605..5165917 100644
  	_fields.internalLinksDomain = qs(data.vme_url_prefix());
  	_fields.channelsReadMediaPeriod = data.vchannels_read_media_period().v;
  	_fields.webFileDcId = data.vwebfile_dc_id().v;
-@@ -303,7 +304,7 @@ void Config::setChatSizeMax(int value) {
+@@ -300,7 +301,7 @@ void Config::setChatSizeMax(int value) {
  }
  
  void Config::setStickersRecentLimit(int value) {
@@ -34324,7 +34424,7 @@ index e8fc605..5165917 100644
  
  void Config::setMegagroupSizeMax(int value) {
 diff --git a/Telegram/SourceFiles/mtproto/mtproto_config.h b/Telegram/SourceFiles/mtproto/mtproto_config.h
-index 289230b..4150aa7 100644
+index 5ef46d4..5a4b3fa 100644
 --- a/Telegram/SourceFiles/mtproto/mtproto_config.h
 +++ b/Telegram/SourceFiles/mtproto/mtproto_config.h
 @@ -28,7 +28,7 @@ struct ConfigFields {
@@ -34336,7 +34436,7 @@ index 289230b..4150aa7 100644
  	QString internalLinksDomain = u"https://t.me/"_q;
  	int channelsReadMediaPeriod = 86400 * 7;
  	int callReceiveTimeoutMs = 20000;
-@@ -92,4 +92,4 @@ private:
+@@ -91,4 +91,4 @@ private:
  
  };
  
@@ -34344,7 +34444,7 @@ index 289230b..4150aa7 100644
 \ No newline at end of file
 +} // namespace MTP
 diff --git a/Telegram/SourceFiles/platform/win/tray_win.cpp b/Telegram/SourceFiles/platform/win/tray_win.cpp
-index be54999..0853386 100644
+index 572c3c0..9f594ce 100644
 --- a/Telegram/SourceFiles/platform/win/tray_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/tray_win.cpp
 @@ -12,6 +12,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -34356,7 +34456,7 @@ index be54999..0853386 100644
  #include "main/main_session.h"
  #include "storage/localstorage.h"
  #include "tray.h"
-@@ -110,6 +112,12 @@ bool DarkTasbarValueValid/* = false*/;
+@@ -111,6 +113,12 @@ bool DarkTasbarValueValid/* = false*/;
  	static auto ScaledLogoNoMargin = base::flat_map<int, QImage>();
  	static auto ScaledLogoDark = base::flat_map<int, QImage>();
  	static auto ScaledLogoLight = base::flat_map<int, QImage>();
@@ -34369,7 +34469,7 @@ index be54999..0853386 100644
  
  	const auto darkMode = IsDarkTaskbar();
  	auto &scaled = (monochrome && darkMode)
-@@ -271,8 +279,8 @@ void Tray::addAction(rpl::producer<QString> text, Fn<void()> &&callback) {
+@@ -272,8 +280,8 @@ void Tray::addAction(rpl::producer<QString> text, Fn<void()> &&callback) {
  void Tray::showTrayMessage() const {
  	if (!cSeenTrayTooltip() && _icon) {
  		_icon->showMessage(
@@ -34381,18 +34481,18 @@ index be54999..0853386 100644
  			QPlatformSystemTrayIcon::Information,
  			kTooltipDelay);
 diff --git a/Telegram/SourceFiles/settings/sections/settings_chat.cpp b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
-index 6c34fac..4316858 100644
+index 7540f50..2792bdb 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_chat.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
-@@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/widgets/menu/menu_add_action_callback.h"
- #include "history/view/history_view_quick_action.h"
- #include "lang/lang_keys.h"
+@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/rect.h"
+ #include "ui/ui_utility.h"
+ #include "ui/vertical_list.h"
 +#include "lumen/lumen_themes.h"
- #include "lottie/lottie_icon.h"
  #include "window/themes/window_theme.h"
- #include "window/themes/window_themes_embedded.h"
-@@ -88,7 +89,13 @@ namespace {
+ #include "window/themes/window_theme_editor_box.h"
+ #include "window/themes/window_themes_cloud_list.h"
+@@ -87,7 +88,13 @@ namespace {
  
  using namespace Builder;
  
@@ -34405,9 +34505,9 @@ index 6c34fac..4316858 100644
 +	return result;
 +}();
  constexpr auto kCustomColorButtonParts = 7;
- 
- [[nodiscard]] bool IsSystemAccentColorSupported() {
-@@ -2127,7 +2134,9 @@ void SetupDefaultThemes(
+ constexpr auto kChatStyleLinesOpacity = 0.6;
+ constexpr auto kChatStyleSlideDuration = crl::time(400);
+@@ -2143,7 +2150,9 @@ void SetupDefaultThemes(
  	const auto apply = [=](const Scheme &scheme) {
  		const auto isNight = [](const Scheme &scheme) {
  			const auto type = scheme.type;
@@ -34419,18 +34519,18 @@ index 6c34fac..4316858 100644
  		const auto currentlyIsCustom = (chosen() == Type(-1))
  			&& !Background()->themeObject().cloud.id;
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index 35cf2f6..a8c3051 100644
+index 6981c2c..b7a96d8 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "lang/lang_cloud_manager.h"
  #include "lang/lang_instance.h"
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_settings_section.h"
  #include "lottie/lottie_icon.h"
- #include "menu/menu_checked_action.h"
  #include "main/main_account.h"
-@@ -381,6 +382,13 @@ void BuildSectionButtons(SectionBuilder &builder) {
+ #include "main/main_app_config.h"
+@@ -379,6 +380,13 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		});
  	}
  
@@ -34445,7 +34545,7 @@ index 35cf2f6..a8c3051 100644
  		.title = tr::lng_settings_section_notify(),
  		.targetSection = NotificationsId(),
 diff --git a/Telegram/SourceFiles/settings/sections/settings_notifications.cpp b/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
-index a16c3ee..c74fcbd 100644
+index acc08f7..e415796 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
 @@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -34453,10 +34553,10 @@ index a16c3ee..c74fcbd 100644
  #include "settings/sections/settings_notifications.h"
  
 +#include "lumen/lumen_branding.h"
- #include "settings/settings_common_session.h"
- 
  #include "api/api_authorizations.h"
-@@ -495,7 +496,9 @@ void NotificationsCount::prepareNotificationSampleLarge() {
+ #include "api/api_reactions_notify_settings.h"
+ #include "api/api_ringtones.h"
+@@ -538,7 +539,9 @@ void NotificationsCount::prepareNotificationSampleLarge() {
  		p.setPen(st::dialogsNameFg);
  		p.setFont(st::msgNameFont);
  
@@ -34467,7 +34567,7 @@ index a16c3ee..c74fcbd 100644
  		p.drawText(rectForName.left(), rectForName.top() + st::msgNameFont->ascent, notifyTitle);
  
  		st::notifyClose.icon.paint(p, w - st::notifyClosePos.x() - st::notifyClose.width + st::notifyClose.iconPosition.x(), st::notifyClosePos.y() + st::notifyClose.iconPosition.y(), w);
-@@ -733,7 +736,9 @@ NotifyPreview::NotifyPreview(bool nameShown, bool previewShown)
+@@ -776,7 +779,9 @@ NotifyPreview::NotifyPreview(bool nameShown, bool previewShown)
  	_name.setText(
  		st::defaultSubsectionTitle.style,
  		tr::lng_notification_preview_title(tr::now));
@@ -34479,7 +34579,7 @@ index a16c3ee..c74fcbd 100644
  	_text.setText(
  		st::boxTextStyle,
 diff --git a/Telegram/SourceFiles/storage/download_manager_mtproto.cpp b/Telegram/SourceFiles/storage/download_manager_mtproto.cpp
-index d0007eb..4952362 100644
+index d1c6dab..f82f9a8 100644
 --- a/Telegram/SourceFiles/storage/download_manager_mtproto.cpp
 +++ b/Telegram/SourceFiles/storage/download_manager_mtproto.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -34488,8 +34588,8 @@ index d0007eb..4952362 100644
  #include "storage/download_manager_mtproto.h"
 +#include "lumen/lumen_new_features.h"
  
- #include "mtproto/facade.h"
- #include "mtproto/mtproto_auth_key.h"
+ #include "apiwrap.h"
+ #include "base/openssl_help.h"
 @@ -21,7 +22,8 @@ namespace {
  
  constexpr auto kKillSessionTimeout = 15 * crl::time(1000);
@@ -34499,8 +34599,8 @@ index d0007eb..4952362 100644
 +constexpr auto kMaxWaitedInSession = 2 * kStandardWaitedInSession;
  constexpr auto kStartSessionsCount = 1;
  constexpr auto kMaxSessionsCount = 8;
- constexpr auto kMaxTrackedSessionRemoves = 64;
-@@ -182,12 +184,17 @@ bool DownloadManagerMtproto::trySendNextPart(MTP::DcId dcId, Queue &queue) {
+ constexpr auto kMaxTaskDataParts = 2 * kMaxSessionsCount
+@@ -184,12 +186,17 @@ bool DownloadManagerMtproto::trySendNextPart(MTP::DcId dcId, Queue &queue) {
  	const auto &sessions = balanceData.sessions;
  	const auto bestIndex = [&] {
  		const auto proj = [](const DcSessionBalanceData &data) {
@@ -34521,7 +34621,7 @@ index d0007eb..4952362 100644
  			? (j - begin(sessions))
  			: -1;
  	}();
-@@ -260,10 +267,10 @@ void DownloadManagerMtproto::requestSucceeded(
+@@ -264,10 +271,10 @@ void DownloadManagerMtproto::requestSucceeded(
  		return;
  	}
  	if (amountAtRequestStart == data.maxWaitedAmount
@@ -34535,7 +34635,7 @@ index d0007eb..4952362 100644
  			).arg(dcId
  			).arg(index
 diff --git a/Telegram/SourceFiles/storage/file_upload.cpp b/Telegram/SourceFiles/storage/file_upload.cpp
-index a19470a..4481615 100644
+index 8913b0c..0f67c94 100644
 --- a/Telegram/SourceFiles/storage/file_upload.cpp
 +++ b/Telegram/SourceFiles/storage/file_upload.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -34546,34 +34646,33 @@ index a19470a..4481615 100644
  
  #include "api/api_editing.h"
  #include "api/api_send_progress.h"
-@@ -689,13 +690,14 @@ QByteArray Uploader::readDocPart(not_null<Entry*> entry) {
+@@ -729,14 +730,14 @@ QByteArray Uploader::readDocPart(not_null<Entry*> entry) {
  
  bool Uploader::canAddDcIndex() const {
- 	const auto count = int(_sentPerDcIndex.size());
+ 	const auto count = _activeDcIndicesCount;
 -	return (count < kMaxSessionsCount)
 +	return (count < Lumen::TransferSessionLimit(kMaxSessionsCount, true))
+ 		&& (count == int(_sentPerDcIndex.size()))
  		&& (count == int(_dcIndicesWithFastRequests.size()));
  }
  
  std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
  		const base::flat_set<uchar> &used) {
--	for (auto i = 0, count = int(_sentPerDcIndex.size()); i != count; ++i) {
-+	for (auto i = 0, count = std::min(int(_sentPerDcIndex.size()),
-+		Lumen::TransferSessionLimit(kMaxSessionsCount, true)); i != count; ++i) {
+-	for (auto i = 0; i != _activeDcIndicesCount; ++i) {
++	for (auto i = 0; i < std::min(_activeDcIndicesCount, Lumen::TransferSessionLimit(kMaxSessionsCount, true)); ++i) {
  		if (!_sentPerDcIndex[i] && !used.contains(i)) {
  			return i;
  		}
-@@ -710,7 +712,8 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
+@@ -751,7 +752,7 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
  		return result;
  	}
  	auto result = std::optional<int>();
--	for (auto i = 0, count = int(_sentPerDcIndex.size()); i != count; ++i) {
-+	for (auto i = 0, count = std::min(int(_sentPerDcIndex.size()),
-+		Lumen::TransferSessionLimit(kMaxSessionsCount, true)); i != count; ++i) {
+-	for (auto i = 0; i != _activeDcIndicesCount; ++i) {
++	for (auto i = 0; i < std::min(_activeDcIndicesCount, Lumen::TransferSessionLimit(kMaxSessionsCount, true)); ++i) {
  		if (!used.contains(i)
  			&& (!result.has_value()
  				|| _sentPerDcIndex[i] < _sentPerDcIndex[*result])) {
-@@ -802,7 +805,7 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -805,7 +806,7 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
  	const auto itemId = entry->itemId;
  	const auto alreadySent = _sentPerDcIndex[dcIndex];
  	const auto willProbablyBeSent = entry->docPartSize;
@@ -34582,7 +34681,7 @@ index a19470a..4481615 100644
  		return SendResult::DcIndexFull;
  	}
  
-@@ -848,7 +851,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -849,7 +850,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
  	const auto itemId = entry->itemId;
  	const auto alreadySent = _sentPerDcIndex[dcIndex];
  	const auto willBeSent = entry->parts->at(entry->partsSent).size();
@@ -34592,7 +34691,7 @@ index a19470a..4481615 100644
  	}
  
 diff --git a/Telegram/SourceFiles/tray.cpp b/Telegram/SourceFiles/tray.cpp
-index 6abba92..29417dc 100644
+index 443640c..2c19f63 100644
 --- a/Telegram/SourceFiles/tray.cpp
 +++ b/Telegram/SourceFiles/tray.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -34600,13 +34699,13 @@ index 6abba92..29417dc 100644
  */
  #include "tray.h"
 +#include "lumen/lumen_branding.h"
- #include "tray_accounts_menu.h"
  
  #include "core/application.h"
+ #include "core/core_settings.h"
 @@ -14,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "platform/platform_notifications_manager.h"
  #include "platform/platform_specific.h"
- #include "lang/lang_keys.h"
+ #include "tray_accounts_menu.h"
 +#include "lumen/lumen_settings.h"
  
  #include <QtWidgets/QApplication>
@@ -34636,8 +34735,8 @@ index 6abba92..29417dc 100644
  	TrayAccountsMenu::SetupChangesSubscription(
  		[=] { rebuildMenu(); },
  		_tray.lifetime());
-@@ -108,6 +117,20 @@ void Tray::rebuildMenu() {
- 			[=] { toggleSoundNotifications(); });
+@@ -111,6 +120,20 @@ void Tray::rebuildMenu() {
+ 			});
  	}
  
 +	if (Lumen::GhostRiskAcknowledged()) {
@@ -34658,18 +34757,10 @@ index 6abba92..29417dc 100644
  
  	TrayAccountsMenu::Fill(_tray);
 diff --git a/Telegram/SourceFiles/ui/chat/chat_style_radius.cpp b/Telegram/SourceFiles/ui/chat/chat_style_radius.cpp
-index c397627..32eb8fe 100644
+index b83b271..33bb31a 100644
 --- a/Telegram/SourceFiles/ui/chat/chat_style_radius.cpp
 +++ b/Telegram/SourceFiles/ui/chat/chat_style_radius.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "ui/chat/chat_theme.h"
- #include "ui/painter.h"
-+#include "ui/style/style_core_scale.h"
- #include "ui/ui_utility.h"
- #include "styles/style_chat.h"
- 
-@@ -24,17 +25,27 @@ base::options::toggle UseSmallMsgBubbleRadius({
+@@ -22,17 +22,27 @@ base::options::toggle UseSmallMsgBubbleRadius({
  	.restartRequired = true,
  });
  
@@ -34712,21 +34803,21 @@ index 408f3a6..ebece55 100644
  
  [[nodiscard]] int MsgFileThumbRadiusSmall();
 diff --git a/Telegram/SourceFiles/ui/unread_badge.cpp b/Telegram/SourceFiles/ui/unread_badge.cpp
-index 4c417cb..edc9016 100644
+index 3cc0d68..fb86c05 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.cpp
 +++ b/Telegram/SourceFiles/ui/unread_badge.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_emoji_statuses.h"
+ #include "data/data_peer.h"
  #include "data/data_session.h"
- #include "data/stickers/data_custom_emoji.h"
 +#include "lumen/lumen_badges.h"
- #include "main/main_session.h"
  #include "lang/lang_keys.h"
- #include "ui/painter.h"
-@@ -236,6 +237,18 @@ PeerBadge::PeerBadge() = default;
+ #include "main/main_session.h"
+ #include "ui/text/text_custom_emoji.h"
+@@ -277,6 +278,18 @@ PeerBadge::PeerBadge() = default;
  PeerBadge::~PeerBadge() = default;
  
- int PeerBadge::drawGetWidth(Painter &p, Descriptor &&descriptor) {
+ int PeerBadge::drawGetWidth(QPainter &p, Descriptor &&descriptor) {
 +	const auto lumen = (descriptor.verified || descriptor.premium)
 +		? Lumen::DrawPeerBadge(
 +			p,
@@ -34738,24 +34829,24 @@ index 4c417cb..edc9016 100644
 +	return lumen + drawDefaultGetWidth(p, std::move(descriptor));
 +}
 +
-+int PeerBadge::drawDefaultGetWidth(Painter &p, Descriptor &&descriptor) {
++int PeerBadge::drawDefaultGetWidth(QPainter &p, Descriptor &&descriptor) {
  	Expects(descriptor.customEmojiRepaint != nullptr);
  
  	const auto peer = descriptor.peer;
 diff --git a/Telegram/SourceFiles/ui/unread_badge.h b/Telegram/SourceFiles/ui/unread_badge.h
-index 9baa7a3..ae89621 100644
+index 62fdf05..94d3099 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.h
 +++ b/Telegram/SourceFiles/ui/unread_badge.h
-@@ -92,6 +92,7 @@ private:
+@@ -111,6 +111,7 @@ private:
  	struct EmojiStatus;
  	struct BotVerifiedData;
  
-+	int drawDefaultGetWidth(Painter &p, Descriptor &&descriptor);
- 	int drawTextBadge(Painter &p, const Descriptor &descriptor);
- 	int drawVerifyCheck(Painter &p, const Descriptor &descriptor);
- 	int drawPremiumEmojiStatus(Painter &p, const Descriptor &descriptor);
++	int drawDefaultGetWidth(QPainter &p, Descriptor &&descriptor);
+ 	int drawTextBadge(
+ 		QPainter &p,
+ 		const Descriptor &descriptor,
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
-index 750feab..c757ffe 100644
+index 996dab4..6ef8f6c 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 @@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -34763,10 +34854,10 @@ index 750feab..c757ffe 100644
  #include "data/data_user.h"
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_settings.h"
- #include "menu/menu_mark_as_read.h"
  #include "main/main_session.h"
+ #include "menu/menu_mark_as_read.h"
  #include "settings/sections/settings_folders.h"
-@@ -246,7 +247,10 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -251,7 +252,10 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  				const auto count = (chats + state.marks)
  					- (includeMuted ? 0 : muted);
  				const auto isMuted = includeMuted && (count == muted);
@@ -34779,19 +34870,19 @@ index 750feab..c757ffe 100644
  			}, state->reorderLifetime);
  		}
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index ae2b494..872e5dc 100644
+index bee86dd..9852639 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
-@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "window/main_window.h"
- 
- #include "api/api_updates.h"
+@@ -11,6 +11,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "apiwrap.h"
+ #include "base/crc32hash.h"
+ #include "base/options.h"
 +#include "lumen/lumen_app_icon.h"
 +#include "lumen/lumen_branding.h"
- #include "storage/localstorage.h"
- #include "platform/platform_specific.h"
- #include "ui/platform/ui_platform_window.h"
-@@ -140,11 +142,17 @@ const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
+ #include "core/application.h"
+ #include "core/sandbox.h"
+ #include "core/shortcuts.h"
+@@ -146,11 +148,17 @@ const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
  const char kOptionDisableTouchbar[] = "touchbar-disabled";
  
  const QImage &Logo() {
@@ -34809,33 +34900,29 @@ index ae2b494..872e5dc 100644
  	static const auto result = QImage(u":/gui/art/logo_256_no_margin.png"_q);
  	return result;
  }
-@@ -914,7 +922,7 @@ void MainWindow::updateTitle() {
- 		: Dialogs::Key();
+@@ -996,7 +1004,7 @@ void MainWindow::updateTitle() {
+ 	const auto key = session ? session->activeChatCurrent() : Dialogs::Key();
  	const auto thread = key ? key.thread() : nullptr;
- 	if (!thread) {
--		setTitle((user.isEmpty() ? u"Telegram"_q : user) + added + suffix);
-+		setTitle((user.isEmpty() ? Lumen::kAppShortName.utf16() : user) + added + suffix);
+ 	if (!thread || settings.hideChatName) {
+-		const auto title = user.isEmpty() ? u"Telegram"_q : user;
++		const auto title = user.isEmpty() ? Lumen::kAppShortName.utf16() : user;
+ 		setDialogTitle(title + added + suffix, thread);
  		return;
  	}
- 	const auto history = thread->owningHistory();
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index e5b9eb9..cb19621 100644
+index f61a396..05ca98f 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -7,9 +7,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "window/notifications_manager.h"
- 
+@@ -18,6 +18,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/application.h"
+ #include "core/core_settings.h"
+ #include "core/version.h"
 +#include "lumen/lumen_dnd.h"
-+
- #include "base/options.h"
- #include "base/platform/base_platform_info.h"
- #include "base/qt/qt_key_modifiers.h"
 +#include "lumen/lumen_branding.h"
- #include "platform/platform_notifications_manager.h"
- #include "window/notifications_manager_default.h"
- #include "media/audio/media_audio_track.h"
-@@ -437,7 +440,9 @@ void System::schedule(Data::ItemNotification notification) {
+ #include "data/notify/data_notify_settings.h"
+ #include "data/stickers/data_custom_emoji.h"
+ #include "data/data_changes.h"
+@@ -477,7 +479,9 @@ void System::schedule(Data::ItemNotification notification) {
  	const auto item = notification.item;
  	const auto type = notification.type;
  	const auto thread = item->notificationThread();
@@ -34846,7 +34933,7 @@ index e5b9eb9..cb19621 100644
  	if (skip.value == SkipState::Skip) {
  		thread->popNotification(notification);
  		return;
-@@ -1573,7 +1578,7 @@ void NativeManager::doShowNotification(NotificationFields &&fields) {
+@@ -1882,7 +1886,7 @@ void NativeManager::doShowNotification(NotificationFields &&fields) {
  			: name;
  	};
  	const auto title = options.hideNameAndPhoto
@@ -34856,17 +34943,17 @@ index e5b9eb9..cb19621 100644
  		? tr::lng_notification_reminder(tr::now)
  		: subWithChat();
 diff --git a/Telegram/SourceFiles/window/notifications_manager_default.cpp b/Telegram/SourceFiles/window/notifications_manager_default.cpp
-index c43b159..1942b3d 100644
+index 812cea9..cf98d24 100644
 --- a/Telegram/SourceFiles/window/notifications_manager_default.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager_default.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "window/notifications_manager_default.h"
- 
+@@ -10,6 +10,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/base_platform_last_input.h"
+ #include "base/call_delayed.h"
+ #include "base/qt_signal_producer.h"
 +#include "lumen/lumen_branding.h"
 +#include "lumen/lumen_new_features.h"
- #include "platform/platform_notifications_manager.h"
- #include "platform/platform_specific.h"
+ #include "chat_helpers/emoji_suggestions_widget.h"
+ #include "chat_helpers/message_field.h"
  #include "core/application.h"
 @@ -57,6 +59,9 @@ namespace {
  	const auto r = NotificationDisplayRect(Core::App().activePrimaryWindow());
@@ -34888,7 +34975,7 @@ index c43b159..1942b3d 100644
  	auto isTop = Core::Settings::IsTopCorner(Core::App().settings().notificationsCorner());
  	return isTop ? internal::Widget::Direction::Down : internal::Widget::Direction::Up;
  }
-@@ -1020,7 +1028,7 @@ void Notification::updateNotifyDisplay() {
+@@ -1050,7 +1058,7 @@ void Notification::updateNotifyDisplay() {
  				: TextWithEntities{ name };
  		};
  		auto title = options.hideNameAndPhoto
@@ -34898,20 +34985,20 @@ index c43b159..1942b3d 100644
  			? tr::lng_notification_reminder(tr::now, tr::marked)
  			: topicWithChat();
 diff --git a/Telegram/SourceFiles/window/themes/window_theme.cpp b/Telegram/SourceFiles/window/themes/window_theme.cpp
-index 2ead4b2..2942a27 100644
+index 605654e..3c77065 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_theme.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_account.h" // Account::local.
- #include "main/main_domain.h" // Domain::activeSessionValue.
- #include "lang/lang_keys.h"
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/localimageloader.h"
+ #include "storage/localstorage.h"
+ #include "ui/boxes/confirm_box.h"
 +#include "lumen/lumen_themes.h"
  #include "ui/chat/chat_theme.h"
  #include "ui/chat/chat_theme_readability.h"
- #include "ui/image/image.h"
-@@ -54,7 +55,8 @@ namespace {
+ #include "ui/image/image_prepare.h"
+@@ -53,7 +54,8 @@ namespace Theme {
+ namespace {
  
- constexpr auto kThemeFileSizeLimit = 5 * 1024 * 1024;
  constexpr auto kBackgroundSizeLimit = 25 * 1024 * 1024;
 -constexpr auto kNightThemeFile = ":/gui/night.tdesktop-theme"_cs;
 +constexpr auto kNightThemeFile = ":/gui/lumen-dark.tdesktop-theme"_cs;
@@ -34919,16 +35006,16 @@ index 2ead4b2..2942a27 100644
  constexpr auto kDarkValueThreshold = 0.5;
  
  struct Applying {
-@@ -631,6 +633,8 @@ void ChatBackground::start() {
- 		ApplyDefaultWithPath(path);
- 		KeepApplied();
+@@ -659,6 +661,8 @@ void ChatBackground::start() {
+ 			applyAccentColor();
+ 		}
  	}, _lifetime);
 +
 +	crl::on_main([] { Lumen::ApplyDefaultTheme(); });
  }
  
- void ChatBackground::refreshThemeWatcher() {
-@@ -1187,7 +1191,7 @@ bool ChatBackground::isNonDefaultThemeOrBackground() {
+ bool ChatBackground::systemAccentChanged() {
+@@ -1274,7 +1278,7 @@ bool ChatBackground::isNonDefaultThemeOrBackground() {
  	return nightMode()
  		? (_themeObject.pathAbsolute != NightThemePath()
  			|| !Data::IsThemeWallPaper(_paper))
@@ -34937,7 +35024,7 @@ index 2ead4b2..2942a27 100644
  			|| !Data::IsDefaultWallPaper(_paper));
  }
  
-@@ -1282,7 +1286,7 @@ void ChatBackground::reapplyWithNightMode(
+@@ -1372,7 +1376,7 @@ void ChatBackground::reapplyWithNightMode(
  	if (!alreadyOnDisk) {
  		path = themePath
  			? *themePath
@@ -34946,7 +35033,7 @@ index 2ead4b2..2942a27 100644
  		ApplyDefaultWithPath(path);
  	}
  
-@@ -1475,6 +1479,10 @@ QString NightThemePath() {
+@@ -1569,6 +1573,10 @@ QString NightThemePath() {
  	return kNightThemeFile.utf16();
  }
  
@@ -34957,7 +35044,7 @@ index 2ead4b2..2942a27 100644
  bool IsNonDefaultBackground() {
  	return Background()->isNonDefaultBackground();
  }
-@@ -1532,7 +1540,7 @@ void ToggleNightModeWithConfirmation(
+@@ -1626,7 +1634,7 @@ void ToggleNightModeWithConfirmation(
  
  void ResetToSomeDefault() {
  	Background()->reapplyWithNightMode(
@@ -34967,10 +35054,10 @@ index 2ead4b2..2942a27 100644
  }
  
 diff --git a/Telegram/SourceFiles/window/themes/window_theme.h b/Telegram/SourceFiles/window/themes/window_theme.h
-index 724352d..604f8c7 100644
+index 068d55f..417cdce 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme.h
 +++ b/Telegram/SourceFiles/window/themes/window_theme.h
-@@ -94,6 +94,7 @@ void KeepFromEditor(
+@@ -95,6 +95,7 @@ void KeepFromEditor(
  	const ParsedTheme &themeParsed,
  	const QImage &background);
  QString NightThemePath();
@@ -34979,10 +35066,10 @@ index 724352d..604f8c7 100644
  void SetNightModeValue(bool nightMode);
  [[nodiscard]] rpl::producer<bool> IsNightModeValue();
 diff --git a/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp b/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp
-index 3874c72..ac990a0 100644
+index bfc8dcc..ef6dfea 100644
 --- a/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp
-@@ -132,6 +132,7 @@ style::colorizer ColorizerFrom(
+@@ -235,6 +235,7 @@ style::colorizer ColorizerFrom(
  		result.lightnessMax = 160;
  		break;
  	case EmbeddedType::DayBlue:
@@ -34990,7 +35077,7 @@ index 3874c72..ac990a0 100644
  		result.lightnessMax = 160;
  		break;
  	case EmbeddedType::Night:
-@@ -163,6 +164,40 @@ style::colorizer ColorizerFrom(
+@@ -266,6 +267,40 @@ style::colorizer ColorizerFrom(
  		} };
  		result.lightnessMin = 64;
  		break;
@@ -35029,9 +35116,9 @@ index 3874c72..ac990a0 100644
 +		result.lightnessMin = 64;
 +		break;
  	}
- 	const auto nowLightness = color.lightness();
- 	const auto limitedLightness = std::clamp(
-@@ -239,6 +274,17 @@ std::vector<EmbeddedScheme> EmbeddedThemes() {
+ 	ApplyColorizerAccent(result, color);
+ 	return result;
+@@ -350,6 +385,17 @@ std::vector<EmbeddedScheme> EmbeddedThemes() {
  		return rpl::deferred([=] { return key(); });
  	};
  	return {
@@ -35049,7 +35136,7 @@ index 3874c72..ac990a0 100644
  		EmbeddedScheme{
  			EmbeddedType::Default,
  			qColor("9bd494"),
-@@ -283,6 +329,28 @@ std::vector<EmbeddedScheme> EmbeddedThemes() {
+@@ -394,6 +440,28 @@ std::vector<EmbeddedScheme> EmbeddedThemes() {
  			":/gui/night-green.tdesktop-theme",
  			qColor("3fc1b0")
  		},
@@ -35078,7 +35165,7 @@ index 3874c72..ac990a0 100644
  	};
  }
  
-@@ -292,6 +360,7 @@ std::vector<QColor> DefaultAccentColors(EmbeddedType type) {
+@@ -403,6 +471,7 @@ std::vector<QColor> DefaultAccentColors(EmbeddedType type) {
  	};
  	switch (type) {
  	case EmbeddedType::DayBlue:
@@ -35086,7 +35173,7 @@ index 3874c72..ac990a0 100644
  		return {
  			qColor("45bce7"),
  			qColor("52b440"),
-@@ -314,6 +383,8 @@ std::vector<QColor> DefaultAccentColors(EmbeddedType type) {
+@@ -425,6 +494,8 @@ std::vector<QColor> DefaultAccentColors(EmbeddedType type) {
  			qColor("dea922"),
  		};
  	case EmbeddedType::Night:
@@ -35095,7 +35182,7 @@ index 3874c72..ac990a0 100644
  		return {
  			qColor("58bfe8"),
  			qColor("466f42"),
-@@ -483,6 +554,9 @@ bool AccentColors::setFromSerialized(const QByteArray &serialized) {
+@@ -751,6 +822,9 @@ bool AccentColors::setFromSerialized(const QByteArray &serialized) {
  		case EmbeddedType::DayBlue:
  		case EmbeddedType::Night:
  		case EmbeddedType::NightGreen:
@@ -35106,7 +35193,7 @@ index 3874c72..ac990a0 100644
  			break;
  		default:
 diff --git a/Telegram/SourceFiles/window/themes/window_themes_embedded.h b/Telegram/SourceFiles/window/themes/window_themes_embedded.h
-index 7051067..6fc71b3 100644
+index 85b2813..ceab60f 100644
 --- a/Telegram/SourceFiles/window/themes/window_themes_embedded.h
 +++ b/Telegram/SourceFiles/window/themes/window_themes_embedded.h
 @@ -24,6 +24,9 @@ enum class EmbeddedType {
@@ -35120,18 +35207,18 @@ index 7051067..6fc71b3 100644
  
  struct EmbeddedScheme {
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index c49a9d3..1652152 100644
+index 3d5ba62..fba0ff6 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "window/window_filters_menu.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_chat_filters.h"
+ #include "apiwrap.h"
 +#include "lumen/lumen_settings.h"
- #include "menu/menu_mark_as_read.h"
- #include "mainwindow.h"
- #include "window/window_session_controller.h"
-@@ -615,7 +616,7 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+ #include "base/event_filter.h"
+ #include "base/options.h"
+ #include "boxes/filters/edit_filter_box.h"
+@@ -659,7 +660,7 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
  			const auto muted = (chatsMuted + state.marksMuted);
  			const auto count = (chats + state.marks)
  				- (includeMuted ? 0 : muted);
@@ -35141,7 +35228,7 @@ index c49a9d3..1652152 100644
  				: (count > 999)
  				? "99+"
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index db8dcec..c681f8f 100644
+index 4a24305..998a8b0 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -35150,18 +35237,18 @@ index db8dcec..c681f8f 100644
  #include "window/window_main_menu.h"
 +#include "menu/menu_mark_as_read.h"
  
+ #include "api/api_news_feed.h"
  #include "apiwrap.h"
- #include "base/event_filter.h"
-@@ -33,6 +34,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/profile/info_profile_icon.h"
+@@ -31,6 +32,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "info/stories/info_stories_widget.h"
+ #include "info/info_memento.h"
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_feed.h"
 +#include "lumen/lumen_ghost.h"
  #include "main/main_account.h"
  #include "main/main_app_config.h"
  #include "main/main_domain.h"
-@@ -804,6 +807,24 @@ void MainMenu::setupMenu() {
+@@ -851,6 +854,24 @@ void MainMenu::setupMenu() {
  			toggle);
  	}, _nightThemeToggle->lifetime());
  
@@ -35187,7 +35274,7 @@ index db8dcec..c681f8f 100644
  	) | rpl::on_next([=](std::optional<bool> darkMode) {
  		const auto darkModeEnabled
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 56d2e56..6393a3e 100644
+index 1f49638..92f7822 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -35196,9 +35283,9 @@ index 56d2e56..6393a3e 100644
  #include "window/window_peer_menu.h"
 +#include "lumen/lumen_chat_meta.h"
  
- #include "base/call_delayed.h"
- #include "menu/menu_check_item.h"
-@@ -1922,6 +1923,9 @@ void Filler::fillContextMenuActions() {
+ #include "api/api_blocked_peers.h"
+ #include "api/api_chat_filters.h"
+@@ -1975,6 +1976,9 @@ void Filler::fillContextMenuActions(Fn<void()> selectChat) {
  	addToggleUnreadMark();
  	addToggleTopicClosed();
  	addToggleFolder();
@@ -35208,7 +35295,7 @@ index 56d2e56..6393a3e 100644
  	if (const auto user = _peer->asUser()) {
  		if (!user->isContact()) {
  			addBlockUser();
-@@ -1950,6 +1954,9 @@ void Filler::fillHistoryActions() {
+@@ -2026,6 +2030,9 @@ void Filler::fillHistoryActions() {
  	addViewDiscussion();
  	addDirectMessages();
  	addExportChat();
@@ -35219,60 +35306,60 @@ index 56d2e56..6393a3e 100644
  	addReport();
  	addClearHistory();
 diff --git a/Telegram/SourceFiles/window/window_restore_shell.cpp b/Telegram/SourceFiles/window/window_restore_shell.cpp
-index 3e49f93..654be1f 100644
+index 9eff533..342b9a1 100644
 --- a/Telegram/SourceFiles/window/window_restore_shell.cpp
 +++ b/Telegram/SourceFiles/window/window_restore_shell.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/event_filter.h"
+ #include "core/application.h"
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_branding.h"
  #include "platform/platform_main_window.h"
  #include "settings.h"
  #include "ui/effects/radial_animation.h"
-@@ -28,7 +29,7 @@ RestoreShell::RestoreShell(
- 	const QString &title,
- 	Core::WindowPosition position)
- : _window(base::make_unique_q<Ui::RpWindow>()) {
--	_window->setTitle(title.isEmpty() ? u"Telegram"_q : title);
-+	_window->setTitle(title.isEmpty() ? Lumen::kAppShortName.utf16() : title);
+@@ -34,7 +35,7 @@ RestoreShell::RestoreShell(
+ 		Core::App().passcodeLockValue(),
+ 		std::move(title)
+ 	) | rpl::on_next([=](bool locked, const QString &value) {
+-		_window->setTitle((locked || value.isEmpty()) ? u"Telegram"_q : value);
++		_window->setTitle((locked || value.isEmpty()) ? Lumen::kAppShortName.utf16() : value);
+ 	}, _lifetime);
  	_window->setMinimumSize(
  		QSize(st::windowShellMinWidth, st::windowShellMinHeight));
- 	setupBody();
 diff --git a/Telegram/SourceFiles/window/window_saved_windows.cpp b/Telegram/SourceFiles/window/window_saved_windows.cpp
-index 480c394..07cf27b 100644
+index 7f44ff7..b9d02f4 100644
 --- a/Telegram/SourceFiles/window/window_saved_windows.cpp
 +++ b/Telegram/SourceFiles/window/window_saved_windows.cpp
-@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_scheduled_section.h"
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
  #include "info/media/info_media_widget.h"
  #include "lang/lang_keys.h"
 +#include "lumen/lumen_branding.h"
  #include "main/main_account.h"
  #include "main/main_domain.h"
  #include "main/main_session.h"
-@@ -964,7 +965,7 @@ QString SavedWindows::shellTitle(
- 		? st::wrap_rtl(session->user()->name())
- 		: QString();
- 	return name.isEmpty()
--		? (user.isEmpty() ? u"Telegram"_q : user)
-+		? (user.isEmpty() ? Lumen::kAppShortName.utf16() : user)
- 		: user.isEmpty()
- 		? name
- 		: (name + u" @ "_q + user);
+@@ -1128,7 +1129,7 @@ rpl::producer<QString> SavedWindows::shellTitleValue(
+ 			? st::wrap_rtl(strong->user()->name())
+ 			: QString();
+ 		return name.isEmpty()
+-			? (user.isEmpty() ? u"Telegram"_q : user)
++			? (user.isEmpty() ? Lumen::kAppShortName.utf16() : user)
+ 			: user.isEmpty()
+ 			? name
+ 			: (name + u" @ "_q + user);
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 21b5732..c47b26a 100644
+index 2097760..bb3d6c2 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/add_contact_box.h"
- #include "boxes/delete_messages_box.h"
- #include "boxes/star_gift_auction_box.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/reactions/history_view_reactions.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
 +#include "lumen/lumen_settings.h"
- #include "window/window_chat_preview.h"
- #include "window/window_chat_switch_process.h"
- #include "window/window_controller.h"
-@@ -1938,6 +1939,10 @@ void SessionController::setupScreenshotProtection() {
+ #include "info/channel_statistics/earn/info_channel_earn_list.h"
+ #include "info/peer_gifts/info_peer_gifts_widget.h"
+ #include "info/stories/info_stories_widget.h"
+@@ -2203,6 +2204,10 @@ void SessionController::setupScreenshotProtection() {
  				| rpl::map(!rpl::mappers::_1))
  			: (rpl::single(false) | rpl::type_erased);
  	}) | rpl::flatten_latest(), lifetime());
@@ -35284,10 +35371,10 @@ index 21b5732..c47b26a 100644
  
  void SessionController::setupShortcuts() {
 diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.py
-index a8bd8d6..ade9b31 100644
+index 12e22cd..aadbac9 100644
 --- a/Telegram/build/prepare/prepare.py
 +++ b/Telegram/build/prepare/prepare.py
-@@ -535,7 +535,7 @@ win:
+@@ -544,7 +544,7 @@ win:
      SET CHERE_INVOKING=enabled_from_arguments
      SET MSYS2_PATH_TYPE=inherit
  
@@ -35296,7 +35383,7 @@ index a8bd8d6..ade9b31 100644
      msys64.exe
      del msys64.exe
  
-@@ -561,12 +561,12 @@ win:
+@@ -570,12 +570,12 @@ win:
  stage('NuGet', """
  win:
      mkdir NuGet
@@ -35311,7 +35398,7 @@ index a8bd8d6..ade9b31 100644
      powershell -Command "Expand-Archive ./jom.zip"
      del jom.zip
  """, 'ThirdParty')
-@@ -587,7 +587,7 @@ mac:
+@@ -596,7 +596,7 @@ mac:
  rustToolchain = '1.96.1'
  stage('rust', """
  win:
