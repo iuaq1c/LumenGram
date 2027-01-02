@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -79,7 +81,7 @@ public class LumenWrapped {
     private final Progress progress;
     private final Done done;
     private final Result result = new Result();
-    private final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>();
+    private final ArrayList<TLGen_Dialog> dialogs = new ArrayList<>();
     private final HashMap<String, Integer> words = new HashMap<>();
     private final HashMap<String, Integer> emoji = new HashMap<>();
     private final int[] hours = new int[24];
@@ -104,7 +106,7 @@ public class LumenWrapped {
         calendar.set(result.year, Calendar.JANUARY, 1, 0, 0, 0);
         yearStart = (int) (calendar.getTimeInMillis() / 1000);
         final MessagesController controller = MessagesController.getInstance(account);
-        for (TLRPC.Dialog dialog : controller.getAllDialogs()) {
+        for (TLGen_Dialog dialog : controller.getAllDialogs()) {
             if (dialogs.size() >= MAX_CHATS) {
                 break;
             }
@@ -121,10 +123,10 @@ public class LumenWrapped {
 
     private boolean isPersonalOrGroup(MessagesController controller, long dialogId) {
         if (DialogObject.isUserDialog(dialogId)) {
-            final TLRPC.User user = controller.getUser(dialogId);
+            final TLGen_User user = controller.getUser(dialogId);
             return user != null && !user.bot && !UserObject.isUserSelf(user) && !UserObject.isService(user.id);
         }
-        final TLRPC.Chat chat = controller.getChat(-dialogId);
+        final TLGen_Chat chat = controller.getChat(-dialogId);
         return chat != null && (!org.telegram.messenger.ChatObject.isChannel(chat) || chat.megagroup);
     }
 
@@ -154,9 +156,9 @@ public class LumenWrapped {
         for (int i = 0; i < result.top.size() && i < MEDIA_CHATS; i++) {
             final long dialogId = result.top.get(i).dialogId;
             mediaRequests.add(() -> findYearBoundary(dialogId));
-            mediaRequests.add(() -> countMine(dialogId, new TLRPC.TL_inputMessagesFilterVoice(), count -> result.voices += count));
-            mediaRequests.add(() -> countMine(dialogId, new TLRPC.TL_inputMessagesFilterRoundVideo(), count -> result.rounds += count));
-            mediaRequests.add(() -> countMine(dialogId, new TLRPC.TL_inputMessagesFilterPhotos(), count -> result.photos += count));
+            mediaRequests.add(() -> countMine(dialogId, new TLGen_MessagesFilter_inputMessagesFilterVoice(), count -> result.voices += count));
+            mediaRequests.add(() -> countMine(dialogId, new TLGen_MessagesFilter_inputMessagesFilterRoundVideo(), count -> result.rounds += count));
+            mediaRequests.add(() -> countMine(dialogId, new TLGen_MessagesFilter_inputMessagesFilterPhotos(), count -> result.photos += count));
         }
     }
 
@@ -164,18 +166,18 @@ public class LumenWrapped {
         AndroidUtilities.runOnUIThread(this::next, REQUEST_PAUSE_MS);
     }
 
-    private void countChat(TLRPC.Dialog dialog) {
+    private void countChat(TLGen_Dialog dialog) {
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.TL_messages_search req = new TLRPC.TL_messages_search();
+        final TLMethod_messages_search req = new TLMethod_messages_search();
         req.peer = controller.getInputPeer(dialog.id);
         req.q = "";
-        req.from_id = new TLRPC.TL_inputPeerSelf();
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+        req.from_id = new TLGen_InputPeer_inputPeerSelf();
+        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         req.min_date = yearStart;
         req.limit = SAMPLE_PER_CHAT;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.messages_Messages) {
-                final TLRPC.messages_Messages messages = (TLRPC.messages_Messages) response;
+            if (response instanceof TLGen_messages_Messages) {
+                final TLGen_messages_Messages messages = (TLGen_messages_Messages) response;
                 final int count = Math.max(messages.count, messages.messages.size());
                 if (count > 0) {
                     result.totalMessages += count;
@@ -197,31 +199,31 @@ public class LumenWrapped {
     }
 
     private void findYearBoundary(long dialogId) {
-        final TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+        final TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
         req.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         req.offset_date = yearStart;
         req.limit = 1;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             int boundary = 0;
-            if (response instanceof TLRPC.messages_Messages && !((TLRPC.messages_Messages) response).messages.isEmpty()) {
-                boundary = ((TLRPC.messages_Messages) response).messages.get(0).id;
+            if (response instanceof TLGen_messages_Messages && !((TLGen_messages_Messages) response).messages.isEmpty()) {
+                boundary = ((TLGen_messages_Messages) response).messages.get(0).id;
             }
             yearBoundary.put(dialogId, boundary);
             schedule();
         }));
     }
 
-    private void countMine(long dialogId, TLRPC.MessagesFilter filter, Utilities.Callback<Integer> apply) {
-        final TLRPC.TL_messages_search req = new TLRPC.TL_messages_search();
+    private void countMine(long dialogId, TLGen_MessagesFilter filter, Utilities.Callback<Integer> apply) {
+        final TLMethod_messages_search req = new TLMethod_messages_search();
         req.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         req.q = "";
-        req.from_id = new TLRPC.TL_inputPeerSelf();
+        req.from_id = new TLGen_InputPeer_inputPeerSelf();
         req.filter = filter;
         req.min_id = yearBoundary.getOrDefault(dialogId, 0);
         req.limit = 1;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.messages_Messages) {
-                final TLRPC.messages_Messages messages = (TLRPC.messages_Messages) response;
+            if (response instanceof TLGen_messages_Messages) {
+                final TLGen_messages_Messages messages = (TLGen_messages_Messages) response;
                 apply.run(Math.max(messages.count, messages.messages.size()));
             }
             schedule();
@@ -232,7 +234,7 @@ public class LumenWrapped {
         if (DialogObject.isUserDialog(dialogId)) {
             return UserObject.getUserName(controller.getUser(dialogId));
         }
-        final TLRPC.Chat chat = controller.getChat(-dialogId);
+        final TLGen_Chat chat = controller.getChat(-dialogId);
         return chat != null ? chat.title : "";
     }
 

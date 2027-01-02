@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -121,11 +123,11 @@ public final class LumenChatMeta {
         return TextUtils.isEmpty(name) ? null : name;
     }
 
-    public static String userName(TLRPC.User user) {
+    public static String userName(TLGen_User user) {
         return user != null ? localName(user.id) : null;
     }
 
-    public static String chatTitle(TLRPC.Chat chat) {
+    public static String chatTitle(TLGen_Chat chat) {
         if (chat == null) {
             return "";
         }

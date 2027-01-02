@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.os.Bundle;
 import android.view.View;
 
@@ -41,10 +43,10 @@ public class LumenVoiceSearchActivity extends UniversalFragment {
 
     private String chatName(long dialogId) {
         if (DialogObject.isUserDialog(dialogId)) {
-            final TLRPC.User user = getMessagesController().getUser(dialogId);
+            final TLGen_User user = getMessagesController().getUser(dialogId);
             return user != null ? UserObject.getUserName(user) : String.valueOf(dialogId);
         }
-        final TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
+        final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
         return chat != null ? chat.title : String.valueOf(dialogId);
     }
 

@@ -1,5 +1,7 @@
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -54,12 +56,12 @@ public final class LumenThreats {
         final int now = ConnectionsManager.getInstance(account).getCurrentTime();
         for (MessageObject message : messages) {
             if (message == null || message.messageOwner == null || message.isOutOwner()
-                || message.messageOwner.action != null && !(message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty)
+                || message.messageOwner.action != null && !(message.messageOwner.action instanceof TLGen_MessageAction_messageActionEmpty)
                 || now - message.messageOwner.date > 120) continue;
             final long peer = message.getDialogId();
             if (!DialogObject.isUserDialog(peer) || peer == UserConfig.getInstance(account).getClientUserId()
                 || UserObject.isService(peer)) continue;
-            final TLRPC.User user = MessagesController.getInstance(account).getUser(peer);
+            final TLGen_User user = MessagesController.getInstance(account).getUser(peer);
             if (user == null || user.bot || user.deleted || user.self
                 || user.contact && LumenConfig.prefs().getBoolean(TRUST_CONTACTS, true)) continue;
             boolean excluded = false;
@@ -124,18 +126,18 @@ public final class LumenThreats {
     public static void changeBlock(int account, JSONObject event, boolean block, Runnable onDone) {
         final MessagesController controller = MessagesController.getInstance(account);
         final long peer = event.optLong("peer");
-        final TLRPC.InputPeer input = controller.getInputPeer(peer);
+        final TLGen_InputPeer input = controller.getInputPeer(peer);
         final long self = UserConfig.getInstance(account).getClientUserId();
         if (input == null) return;
-        final org.telegram.tgnet.TLObject request;
+        final org.telegram.tgnet.TLMethod<?> request;
         if (block) {
-            final TLRPC.TL_contacts_block req = new TLRPC.TL_contacts_block(); req.id = input; request = req;
+            final TLMethod_contacts_block req = new TLMethod_contacts_block(); req.id = input; request = req;
         } else {
-            final TLRPC.TL_contacts_unblock req = new TLRPC.TL_contacts_unblock(); req.id = input; request = req;
+            final TLMethod_contacts_unblock req = new TLMethod_contacts_unblock(); req.id = input; request = req;
         }
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (UserConfig.getInstance(account).getClientUserId() != self) return;
-            final boolean ok = error == null && response instanceof TLRPC.TL_boolTrue;
+            final boolean ok = error == null && TLGen_Bool.boolTrue.is(response);
             try { event.put("status", ok ? block ? "blocked" : "unblocked" : "failed"); }
             catch (Exception ignored) { }
             save(account, event);

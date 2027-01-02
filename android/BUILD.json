@@ -1,9 +1,12 @@
 {
-  "baseRepository": "https://github.com/DrKLO/Telegram.git",
-  "baseCommit": "0aae959806c57be8ad457980f2a5c6277ff18635",
+  "baseRepository": "https://github.com/TelegramMessenger/Telegram-Android.git",
+  "baseCommit": "6121048fa20114a8a44534ffad0758a5587be63d",
   "patch": "lumengram.patch",
-  "build": "Gradle :TMessagesProj_AppStandalone:assembleAfatStandalone; JDK 21; Android SDK 36",
+  "build": "JDK 21, Android SDK 36, NDK 27.2.12479018. Run gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone",
   "excluded": "Signing keys, Telegram API environment and local machine configuration are excluded.",
   "releaseVersion": "1.7.0",
-  "instructions": "Check out baseCommit with submodules, apply lumengram.patch using git apply, then copy files/ over the checkout. Supply your own Telegram API and signing configuration."
+  "instructions": "Check out baseCommit with recursive submodules, apply lumengram.patch using git apply, then copy files/ over the checkout. Supply your own Telegram API credentials and set LUMEN_SIGNING_PROPS to your signing configuration.",
+  "telegramVersion": "13.5.0",
+  "apiLayer": 239,
+  "versionCode": 74959
 }

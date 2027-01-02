@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
@@ -101,7 +103,7 @@ public final class LumenUi {
 
     // For a channel or supergroup the user is in, Telegram sends the join date in chat.date
     // (for anyone else it is the creation date), so no extra request is needed.
-    public static int joinDate(org.telegram.tgnet.TLRPC.Chat chat) {
+    public static int joinDate(TLGen_Chat chat) {
         if (chat == null || !org.telegram.messenger.ChatObject.isChannel(chat) || chat.left || chat.min) {
             return 0;
         }

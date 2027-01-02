@@ -184,6 +184,7 @@ LumenGram построен на исходном коде официальных
 
 ## 🆕 Что нового в 1.7.0
 
+- Android обновлён до Telegram 13.5.0 (слой API 239). Сборка 74959 устанавливается поверх предыдущей 1.7.0.
 - Клиент обновлён до Telegram Desktop 7.6.0 со слоем API 239. В чатах теперь отображаются виджеты Telegram.
 - Если формат вложения неизвестен, LumenGram показывает текст сообщения или подпись, когда Telegram их передаёт.
 - При обновлении распакуйте ZIP целиком и замените LumenGram.exe и папки modules и vosk. Сохраните папку tdata. Для виджетов нужен modules/x64/TelegramWidgetHelper.exe.
@@ -265,13 +266,13 @@ cmake --build out --config Release --target Telegram
 
 Код LumenGram лежит в `Telegram/SourceFiles/lumen`.
 
-**Android** (`LumenGram-<версия>-android-source.zip`) — изменения поверх Telegram for Android: папка `files` с изменёнными и новыми файлами, `lumengram.patch`, список удалённых файлов и коммит исходного Telegram (`UPSTREAM.txt`). Задайте свои `LUMEN_API_ID` и `LUMEN_API_HASH` с [my.telegram.org](https://my.telegram.org) и соберите:
+**Android** (`LumenGram-<версия>-android-source.zip`) — изменения поверх Telegram for Android 13.5.0: папка `files` с изменёнными и новыми файлами, `lumengram.patch`, список удалённых файлов и коммит исходного Telegram (`UPSTREAM.txt`). Задайте свои `LUMEN_API_ID` и `LUMEN_API_HASH` с [my.telegram.org](https://my.telegram.org) и соберите:
 
 ```bash
 ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone
 ```
 
-Нужны JDK 17+, Android SDK 36, NDK 27.2.12479018, CMake 3.22.1. Код LumenGram — `TMessagesProj/src/main/java/org/telegram/lumen`.
+Для подписи укажите путь к файлу настроек в переменной LUMEN_SIGNING_PROPS. Для сборки использованы JDK 21, Android SDK 36, NDK 27.2.12479018, CMake 3.22.1. Код LumenGram — `TMessagesProj/src/main/java/org/telegram/lumen`.
 
 ## 📜 Лицензия
 

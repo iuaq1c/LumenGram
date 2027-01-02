@@ -1,5 +1,7 @@
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.os.Bundle;
 import android.view.View;
 
@@ -54,7 +56,7 @@ public class LumenNewFeaturesActivity extends UniversalFragment {
         for (int i = 0; i < log.length(); i++) {
             final JSONObject entry = log.optJSONObject(i);
             if (entry == null) continue;
-            final TLRPC.User user = getMessagesController().getUser(entry.optLong("peer"));
+            final TLGen_User user = getMessagesController().getUser(entry.optLong("peer"));
             final String name = user == null ? String.valueOf(entry.optLong("peer")) : UserObject.getUserName(user);
             final String status = entry.optString("status");
             items.add(UItem.asButton(LOG_START + i, name, entry.optString("phrase") + " · "

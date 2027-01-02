@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -93,7 +95,7 @@ public class LumenGame {
         if (!DialogObject.isUserDialog(dialogId)) {
             return false;
         }
-        final TLRPC.User user = fragment.getMessagesController().getUser(dialogId);
+        final TLGen_User user = fragment.getMessagesController().getUser(dialogId);
         return user != null && !user.bot && !UserObject.isUserSelf(user);
     }
 

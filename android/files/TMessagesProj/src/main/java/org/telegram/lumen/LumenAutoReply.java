@@ -1,5 +1,7 @@
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
@@ -68,7 +70,7 @@ public class LumenAutoReply {
         final HashSet<Long> answered = new HashSet<>();
         for (MessageObject message : messages) {
             if (message == null || message.messageOwner == null || message.isOutOwner()
-                || message.messageOwner.action != null && !(message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty)
+                || message.messageOwner.action != null && !(message.messageOwner.action instanceof TLGen_MessageAction_messageActionEmpty)
                 || now - message.messageOwner.date > MAX_MESSAGE_AGE_SECONDS) {
                 continue;
             }
@@ -77,7 +79,7 @@ public class LumenAutoReply {
                 || dialogId == LumenFocus.openedDialogId()) {
                 continue;
             }
-            final TLRPC.User user = MessagesController.getInstance(account).getUser(dialogId);
+            final TLGen_User user = MessagesController.getInstance(account).getUser(dialogId);
             if (user == null || user.bot || user.self || user.deleted || UserObject.isService(dialogId)) {
                 continue;
             }

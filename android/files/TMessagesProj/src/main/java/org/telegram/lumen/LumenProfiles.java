@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -328,7 +330,7 @@ public final class LumenProfiles {
             final String check = login.optString("check", "");
             final MessagesController controller = MessagesController.getInstance(account);
             controller.getUserNameResolver().resolve(bot, peerId -> {
-                final TLRPC.User user = peerId != null ? controller.getUser(peerId) : null;
+                final TLGen_User user = peerId != null ? controller.getUser(peerId) : null;
                 if (user == null || !user.bot) {
                     callback.run(false, "BOT_NOT_FOUND");
                     return;

@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.app.TimePickerDialog;
 import android.view.View;
 
@@ -82,10 +84,10 @@ public class LumenToolsActivity extends UniversalFragment {
 
     private String chatName(long dialogId) {
         if (DialogObject.isUserDialog(dialogId)) {
-            final TLRPC.User user = getMessagesController().getUser(dialogId);
+            final TLGen_User user = getMessagesController().getUser(dialogId);
             return user != null ? UserObject.getUserName(user) : String.valueOf(dialogId);
         }
-        final TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
+        final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
         return chat != null ? LumenChatMeta.chatTitle(chat) : String.valueOf(dialogId);
     }
 
@@ -161,15 +163,15 @@ public class LumenToolsActivity extends UniversalFragment {
         switch (item.id) {
             case READ_ALL:
                 final org.telegram.messenger.MessagesController controller = getMessagesController();
-                final ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
+                final ArrayList<TLGen_Dialog> unread = new ArrayList<>();
                 for (int i = 0; i < controller.dialogs_dict.size(); i++) {
-                    TLRPC.Dialog dialog = controller.dialogs_dict.valueAt(i);
-                    if (!(dialog instanceof TLRPC.TL_dialogFolder)
+                    TLGen_Dialog dialog = controller.dialogs_dict.valueAt(i);
+                    if (!(dialog instanceof TLGen_Dialog_dialogFolder)
                         && (dialog.unread_count > 0 || dialog.unread_mark || dialog.unread_mentions_count > 0)) {
                         unread.add(dialog);
                     }
                 }
-                for (TLRPC.Dialog dialog : unread) {
+                for (TLGen_Dialog dialog : unread) {
                     if (controller.isForum(dialog.id) || controller.isMonoForumWithManageRights(dialog.id)) {
                         controller.markAllTopicsAsRead(dialog.id);
                     }

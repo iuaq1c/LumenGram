@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
@@ -57,7 +59,7 @@ public final class LumenGhost {
     }
 
     private static void sendOffline(int account) {
-        final TL_account.updateStatus req = new TL_account.updateStatus();
+        final TLMethod_account_updateStatus req = new TLMethod_account_updateStatus();
         req.offline = true;
         ConnectionsManager.getInstance(account).sendRequest(req, null);
     }
@@ -68,19 +70,19 @@ public final class LumenGhost {
             return;
         }
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.Dialog dialog = controller.dialogs_dict.get(dialogId);
+        final TLGen_Dialog dialog = controller.dialogs_dict.get(dialogId);
         if (dialog == null || dialog.top_message == 0) {
             return;
         }
-        final TLRPC.InputPeer peer = controller.getInputPeer(dialogId);
-        final TLObject req;
-        if (peer instanceof TLRPC.TL_inputPeerChannel) {
-            final TLRPC.TL_channels_readHistory request = new TLRPC.TL_channels_readHistory();
+        final TLGen_InputPeer peer = controller.getInputPeer(dialogId);
+        final org.telegram.tgnet.TLMethod<?> req;
+        if (peer instanceof TLGen_InputPeer_inputPeerChannel) {
+            final TLMethod_channels_readHistory request = new TLMethod_channels_readHistory();
             request.channel = controller.getInputChannel(-dialogId);
             request.max_id = dialog.top_message;
             req = request;
         } else {
-            final TLRPC.TL_messages_readHistory request = new TLRPC.TL_messages_readHistory();
+            final TLMethod_messages_readHistory request = new TLMethod_messages_readHistory();
             request.peer = peer;
             request.max_id = dialog.top_message;
             req = request;

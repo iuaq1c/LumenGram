@@ -5,6 +5,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.AccountInstance;
@@ -38,7 +40,7 @@ public final class LumenForwarder {
             if (message != null) {
                 long dialogId = message.getDialogId();
                 if (dialogId < 0) {
-                    TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
+                    TLGen_Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
                     if (chat != null && chat.noforwards) {
                         return true;
                     }

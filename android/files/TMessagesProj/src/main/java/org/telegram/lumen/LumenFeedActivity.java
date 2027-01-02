@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -57,7 +59,7 @@ public class LumenFeedActivity extends BaseFragment {
 
     private final ArrayList<MessageObject> posts = new ArrayList<>();
     private int nextRate;
-    private TLRPC.InputPeer nextPeer;
+    private TLGen_InputPeer nextPeer;
     private int nextId;
     private boolean loading;
     private boolean endReached;
@@ -150,23 +152,23 @@ public class LumenFeedActivity extends BaseFragment {
         }
         loading = true;
         final int now = getConnectionsManager().getCurrentTime();
-        final TLRPC.TL_messages_searchGlobal req = new TLRPC.TL_messages_searchGlobal();
+        final TLMethod_messages_searchGlobal req = new TLMethod_messages_searchGlobal();
         req.broadcasts_only = true;
         req.q = "";
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         req.min_date = now - FEED_DAYS * 24 * 60 * 60;
         req.max_date = now + 60;
         req.offset_rate = nextRate;
-        req.offset_peer = nextPeer != null ? nextPeer : new TLRPC.TL_inputPeerEmpty();
+        req.offset_peer = nextPeer != null ? nextPeer : new TLGen_InputPeer_inputPeerEmpty();
         req.offset_id = nextId;
         req.limit = PAGE_SIZE;
         final int requestGeneration = generation;
         requestId = getConnectionsManager().sendRequest(req, (response, error) -> {
             final ArrayList<MessageObject> parsed = new ArrayList<>();
-            if (response instanceof TLRPC.messages_Messages) {
-                final TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
+            if (response instanceof TLGen_messages_Messages) {
+                final TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                 for (TLRPC.Message message : res.messages) {
-                    if (message instanceof TLRPC.TL_messageService || !(message.peer_id instanceof TLRPC.TL_peerChannel)) {
+                    if (message instanceof TLRPC.TL_messageService || !(message.peer_id instanceof TLGen_Peer_peerChannel)) {
                         continue;
                     }
                     parsed.add(new MessageObject(currentAccount, message, false, true));
@@ -178,12 +180,12 @@ public class LumenFeedActivity extends BaseFragment {
                 }
                 requestId = 0;
                 loading = false;
-                if (!(response instanceof TLRPC.messages_Messages)) {
+                if (!(response instanceof TLGen_messages_Messages)) {
                     endReached = true;
                     adapter.notifyDataSetChanged();
                     return;
                 }
-                final TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
+                final TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                 getMessagesController().putUsers(res.users, false);
                 getMessagesController().putChats(res.chats, false);
                 if (res.messages.isEmpty()) {
@@ -193,7 +195,7 @@ public class LumenFeedActivity extends BaseFragment {
                     nextRate = res.next_rate;
                     nextPeer = getMessagesController().getInputPeer(MessageObject.getDialogId(last));
                     nextId = last.id;
-                    endReached = res.messages.size() < PAGE_SIZE || !(res instanceof TLRPC.TL_messages_messagesSlice);
+                    endReached = res.messages.size() < PAGE_SIZE || !(res instanceof TLGen_messages_Messages_messagesSlice);
                 }
                 // An album comes as one message per photo: keep its first one, the one with the caption if any
                 for (MessageObject post : parsed) {
@@ -365,7 +367,7 @@ public class LumenFeedActivity extends BaseFragment {
         }
 
         void set(MessageObject post) {
-            final TLRPC.Chat chat = getMessagesController().getChat(-post.getDialogId());
+            final TLGen_Chat chat = getMessagesController().getChat(-post.getDialogId());
             if (chat != null) {
                 avatarDrawable.setInfo(currentAccount, chat);
                 avatarView.setForUserOrChat(chat, avatarDrawable);

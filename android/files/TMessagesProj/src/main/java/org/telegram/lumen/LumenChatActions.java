@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.DialogObject;
@@ -80,16 +82,16 @@ public final class LumenChatActions {
         if (DialogObject.isEncryptedDialog(dialogId)) {
             return;
         }
-        final TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+        final TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
         req.peer = fragment.getMessagesController().getInputPeer(dialogId);
         req.offset_id = 1;
         req.add_offset = -1;
         req.limit = 1;
         final int requestId = fragment.getConnectionsManager().sendRequest(req, (response, error) -> org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
-            if (fragment.getParentActivity() == null || !(response instanceof TLRPC.messages_Messages)) {
+            if (fragment.getParentActivity() == null || !(response instanceof TLGen_messages_Messages)) {
                 return;
             }
-            final TLRPC.messages_Messages result = (TLRPC.messages_Messages) response;
+            final TLGen_messages_Messages result = (TLGen_messages_Messages) response;
             if (result.messages.isEmpty()) {
                 return;
             }
@@ -108,10 +110,10 @@ public final class LumenChatActions {
     private static String realName(BaseFragment fragment, long dialogId) {
         final MessagesController controller = fragment.getMessagesController();
         if (DialogObject.isUserDialog(dialogId)) {
-            final TLRPC.User user = controller.getUser(dialogId);
+            final TLGen_User user = controller.getUser(dialogId);
             return user != null ? org.telegram.messenger.ContactsController.formatName(user.first_name, user.last_name) : "";
         }
-        final TLRPC.Chat chat = controller.getChat(-dialogId);
+        final TLGen_Chat chat = controller.getChat(-dialogId);
         return chat != null ? chat.title : "";
     }
 
@@ -147,13 +149,13 @@ public final class LumenChatActions {
     }
 
     private static void loadPage(BaseFragment fragment, long dialogId, int offsetId, int page, ArrayList<TLRPC.Message> collected, Done done) {
-        final TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+        final TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
         req.peer = fragment.getMessagesController().getInputPeer(dialogId);
         req.offset_id = offsetId;
         req.limit = STATS_PAGE_SIZE;
         fragment.getConnectionsManager().sendRequest(req, (response, error) -> org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.messages_Messages) {
-                final TLRPC.messages_Messages result = (TLRPC.messages_Messages) response;
+            if (response instanceof TLGen_messages_Messages) {
+                final TLGen_messages_Messages result = (TLGen_messages_Messages) response;
                 fragment.getMessagesController().putUsers(result.users, false);
                 fragment.getMessagesController().putChats(result.chats, false);
                 int lastId = 0;
@@ -261,10 +263,10 @@ public final class LumenChatActions {
 
     private static String senderName(BaseFragment fragment, long peerId) {
         if (peerId > 0) {
-            final TLRPC.User user = fragment.getMessagesController().getUser(peerId);
+            final TLGen_User user = fragment.getMessagesController().getUser(peerId);
             return user != null ? UserObject.getUserName(user) : String.valueOf(peerId);
         }
-        final TLRPC.Chat chat = fragment.getMessagesController().getChat(-peerId);
+        final TLGen_Chat chat = fragment.getMessagesController().getChat(-peerId);
         return chat != null ? chat.title : String.valueOf(peerId);
     }
 }

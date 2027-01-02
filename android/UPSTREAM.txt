@@ -1,20 +1,27 @@
-0aae959806c57be8ad457980f2a5c6277ff18635
- 022d60202e446ad1287b9fb68e687c8a0760788b TMessagesProj/jni/td (022d602)
- 03d7b8662512af7528f476c02094862c1a37177d TMessagesProj/jni/tgcalls (03d7b86)
- 54fac219c4ef0bc379dfffb0b8098725d77ac81b TMessagesProj/jni/third_party/absl (54fac21)
- 4cbcd3078e6ae10d05124379623a1bf03fcb9350 TMessagesProj/jni/third_party/boost-regex (4cbcd30)
- 2b44a3701a4788e1ef866ddc7f143060a3d196c9 TMessagesProj/jni/third_party/boringssl (2b44a37)
- 54706fc6bc0cdecab7e9593974a4039cc038fca7 TMessagesProj/jni/third_party/dav1d (54706fc)
- 45f1910444f34b02621f9f0426ea1a538a613c41 TMessagesProj/jni/third_party/ffmpeg (45f1910)
- 31a5d6fbbef8136e4a2b3adaf7b95e2ccaa7436d TMessagesProj/jni/third_party/libprisma (31a5d6f)
- 1024874c5919305883187e2953de8fcb4c3d7fa6 TMessagesProj/jni/third_party/libvpx (1024874)
- 28ce69c2744a6aafdb58564e7b884aec3f66be5f TMessagesProj/jni/third_party/libyuv (28ce69c)
- 652bdb7719f30b52b08e506645a7322ff1b2cc6f TMessagesProj/jni/third_party/openh264 (652bdb7)
- 25bd7eb63e828e4bd242cc9b38d260b4b31c6605 TMessagesProj/jni/third_party/wamr (25bd7eb)
- be05b13e98b048f0b5a0f5fa8ce514d56db5f822 TMessagesProj/jni/third_party/xiph/ogg (be05b13)
- 22244de5a79bd1d6d623c32e72bf1954b56235be TMessagesProj/jni/third_party/xiph/opus (22244de)
- a55c164e9891a9326188b7d4d216ec9a88373739 TMessagesProj/jni/third_party/xiph/opusfile (a55c164)
- 31f1b542f88e7b4be9a01e749920d857535fc715 TMessagesProj/jni/tlottie (31f1b54)
- 5c65e47cb8d68727c20d89382d0bc51292486b9a TMessagesProj/jni/wallet-engine (heads/master)
- 919e50b2f6f64b04b712cdb13d558ff9ecf9c8ed TMessagesProj/lib/jlatexmath (heads/android)
- 09b6c97c0d691c50cd4541e1573995d4066d6f5c TMessagesProj_Modules/media (09b6c97)
+6121048fa20114a8a44534ffad0758a5587be63d
+ 078496fc16bb32c0a3270b6f9832ff7442c8a572 TMessagesProj/jni/mtproto-engine
+ 022d60202e446ad1287b9fb68e687c8a0760788b TMessagesProj/jni/td
+ ae05179aa96988d19241faa865105ed56ffae488 TMessagesProj/jni/tgcalls
+ d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70 TMessagesProj/jni/third_party/absl
+ 3dc4b63808921e914a3fb1fa61869abc3938781b TMessagesProj/jni/third_party/boringssl
+ 6c7bee685677fd997a431302be4fea8ea4017606 TMessagesProj/jni/third_party/dav1d
+ 97bfcd7fe358ea076d7a52b2dcd623df140bcfb6 TMessagesProj/jni/third_party/ffmpeg
+ 4ecbce04572bfdb8245d353416b997ddb4447960 TMessagesProj/jni/third_party/libprisma
+ cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e TMessagesProj/jni/third_party/libsrtp
+ 6df3ec34557879fff673706f4a1d9fbd0f3a6f0e TMessagesProj/jni/third_party/libvpx
+ 1e2e3a35993609da1d89ac170b907719d555f4b3 TMessagesProj/jni/third_party/libyuv
+ 1bca62311e447fd9c39fc93de2c4b96cd5ce971c TMessagesProj/jni/third_party/openh264
+ 6a37f061f4eda0c6594c91ecf99b5ff498c8c124 TMessagesProj/jni/third_party/sframe
+ 57520227c95396ce39ba6ecaac8d475b78dd3964 TMessagesProj/jni/third_party/sqlite
+ be05b13e98b048f0b5a0f5fa8ce514d56db5f822 TMessagesProj/jni/third_party/xiph/ogg
+ 22244de5a79bd1d6d623c32e72bf1954b56235be TMessagesProj/jni/third_party/xiph/opus
+ a55c164e9891a9326188b7d4d216ec9a88373739 TMessagesProj/jni/third_party/xiph/opusfile
+ e20edf8ddb7e5b29e5565ad5bbf35b15285e59f0 TMessagesProj/jni/tinyasr
+ 59164037c284f877c75b9b791d2cdd098b4352a9 TMessagesProj/jni/tlottie
+ a0d05eaabffd719627c9e7304604d60af04acb32 TMessagesProj/jni/twidget/nova-safe
+ fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4 TMessagesProj/jni/twidget/twidget
+ e4601ae1873e5421d46eb4020124241531460adf TMessagesProj/jni/twidget/widget-sandbox
+ f52456fd658c01de0551d23a44ebfffe0f35c128 TMessagesProj/jni/voip/webrtc
+ 5c65e47cb8d68727c20d89382d0bc51292486b9a TMessagesProj/jni/wallet-engine
+ 7f5bf74af829081093b01155dbdd85acd2ee7c90 TMessagesProj_Modules/jlatexmath
+ 393837e1b6f2591d0fa943c176fefeb5952955ad TMessagesProj_Modules/media

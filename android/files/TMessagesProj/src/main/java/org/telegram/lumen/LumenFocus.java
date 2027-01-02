@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.os.SystemClock;
 
 import org.json.JSONObject;
@@ -60,7 +62,7 @@ public final class LumenFocus {
     }
 
     private static boolean isPinned(int account, long dialogId) {
-        final TLRPC.Dialog dialog = MessagesController.getInstance(account).dialogs_dict.get(dialogId);
+        final TLGen_Dialog dialog = MessagesController.getInstance(account).dialogs_dict.get(dialogId);
         return dialog != null && dialog.pinned;
     }
 
@@ -68,13 +70,13 @@ public final class LumenFocus {
         return isPinned(account, dialogId) || LumenChatMeta.label(dialogId) >= 0;
     }
 
-    public static ArrayList<TLRPC.Dialog> filter(int account, ArrayList<TLRPC.Dialog> dialogs) {
+    public static ArrayList<TLGen_Dialog> filter(int account, ArrayList<TLGen_Dialog> dialogs) {
         if (!focusActive() || dialogs == null) {
             return dialogs;
         }
-        final ArrayList<TLRPC.Dialog> result = new ArrayList<>();
-        for (TLRPC.Dialog dialog : dialogs) {
-            if (!(dialog instanceof TLRPC.TL_dialogFolder) && allowedInFocus(account, dialog.id)) {
+        final ArrayList<TLGen_Dialog> result = new ArrayList<>();
+        for (TLGen_Dialog dialog : dialogs) {
+            if (!(dialog instanceof TLGen_Dialog_dialogFolder) && allowedInFocus(account, dialog.id)) {
                 result.add(dialog);
             }
         }

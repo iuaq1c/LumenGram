@@ -4,6 +4,8 @@
  */
 package org.telegram.lumen;
 
+import org.telegram.tlgen.*;
+
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.speech.tts.TextToSpeech;
@@ -147,7 +149,7 @@ public final class LumenMessageTools {
         if (document == null || !MessageObject.isStickerDocument(document) && !MessageObject.isAnimatedStickerDocument(document, true)) {
             return null;
         }
-        final TLRPC.InputStickerSet input = MessageObject.getInputStickerSet(document);
+        final TLGen_InputStickerSet input = MessageObject.getInputStickerSet(document);
         if (input == null) {
             return null;
         }
