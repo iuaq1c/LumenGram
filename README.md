@@ -194,7 +194,7 @@ LumenGram построен на исходном коде официальных
 | Платформа | Требования | Файл |
 |---|---|---|
 | 🪟 **Windows** | Windows 10 и 11, 64-бит | [`LumenGram-1.7.0-win64.zip`](https://tunexa.ru/downloads/lumengram/1.7.0/LumenGram-1.7.0-win64.zip) — портативная версия, установка не нужна |
-| 🤖 **Android** | Android 6.0 и новее | [`LumenGram-1.7.0-android.apk`](https://tunexa.ru/downloads/lumengram/1.7.0/LumenGram-1.7.0-android.apk) |
+| 🤖 **Android** | Android 6.0 и новее | [`LumenGram-1.7.0-android.apk`](https://tunexa.ru/lumengram/download/android) |
 | 🌐 **Браузер** | Любой современный браузер | [**web.tunexa.ru**](https://web.tunexa.ru/) — ничего не нужно устанавливать, работает без VPN |
 
 Все файлы также доступны на сайте: **[tunexa.ru/docs/lumengram](https://tunexa.ru/docs/lumengram)**. Контрольные суммы SHA-256 указаны на этой странице сайта — сверьте их перед установкой.
